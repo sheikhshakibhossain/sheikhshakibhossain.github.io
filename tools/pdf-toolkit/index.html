@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PDF Toolkit | Merge, Split, Convert &amp; Sign PDFs</title>
+  <meta name="description" content="A complete browser-based PDF toolkit. Merge, split, reorder, rotate, rotate, crop and sign PDFs, convert images to PDF and PDF to images — all privately in your browser.">
+  <meta name="keywords" content="pdf toolkit, merge pdf, split pdf, rotate pdf, compress pdf, pdf to image, image to pdf, sign pdf, pdf editor, client side">
+  <meta name="author" content="Sheikh Shakib Hossain">
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+
+  <script>
+    // Early theme script to prevent FOUC (Flash of Unstyled Content)
+    (function () {
+      const savedTheme = localStorage.getItem('theme-mode');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="site-header" role="banner">
+      <div class="header-left">
+        <div class="header-badge-group">
+          <span class="badge">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            PDF Toolkit
+          </span>
+          <span class="badge badge-outline">Client-side &amp; Private</span>
+        </div>
+        <h1 class="site-title">Every PDF tool you need, in the browser.</h1>
+        <p class="site-description">
+          Merge, organize, convert and annotate PDFs. Your files never leave your device — everything runs locally in JavaScript.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="../index.html" class="btn btn-outline btn-sm" title="Back to Tools Directory">
+          <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          Tools
+        </a>
+        <a href="../../index.html" class="btn btn-outline btn-sm" title="Back to Portfolio">
+          Portfolio
+        </a>
+        <a href="../../trackme/index.html" class="btn btn-outline btn-sm" title="Check my availability and book a counseling appointment">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Track Me
+        </a>
+        <button id="theme-toggle-btn" class="btn btn-outline btn-icon-only btn-sm" aria-label="Toggle theme" title="Toggle Light/Dark Theme">
+          <svg id="theme-icon-light" class="icon icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="7.64"></line></svg>
+          <svg id="theme-icon-dark" class="icon icon-md" style="display:none;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Privacy notice -->
+    <div class="privacy-banner" role="note">
+      <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      <span>Files are processed entirely on your device. Nothing is uploaded to any server.</span>
+    </div>
+
+    <!-- Tool tabs -->
+    <nav class="tool-tabs" role="tablist" aria-label="PDF tools">
+      <button class="tab-btn is-active" role="tab" id="tab-merge" aria-selected="true" aria-controls="panel-merge" data-panel="merge" type="button">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M16 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        Merge
+      </button>
+      <button class="tab-btn" role="tab" id="tab-organize" aria-selected="false" aria-controls="panel-organize" data-panel="organize" type="button">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Organize
+      </button>
+      <button class="tab-btn" role="tab" id="tab-convert" aria-selected="false" aria-controls="panel-convert" data-panel="convert" type="button">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+        Convert
+      </button>
+      <button class="tab-btn" role="tab" id="tab-annotate" aria-selected="false" aria-controls="panel-annotate" data-panel="annotate" type="button">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+        Sign &amp; Annotate
+      </button>
+    </nav>
+
+    <main role="main">
+      <!-- ============ MERGE ============ -->
+      <section class="tool-panel is-active" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge">
+        <div class="panel-grid">
+          <!-- Source files -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">Files to merge</h2>
+                <span id="merge-count-badge" class="badge badge-outline">0 files</span>
+              </div>
+              <button class="btn btn-outline btn-sm" id="merge-add-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add PDFs
+              </button>
+            </div>
+
+            <div class="dropzone" id="merge-dropzone" tabindex="0" role="button" aria-label="Add PDF files">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <p class="dropzone-title">Drop PDF files here</p>
+              <p class="dropzone-hint">or click to browse — order matters</p>
+            </div>
+
+            <ul class="file-list" id="merge-file-list"></ul>
+
+            <input type="file" id="merge-file-input" accept="application/pdf,.pdf" multiple hidden>
+          </div>
+
+          <!-- Output options -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">Output</h2>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <label class="option-field">
+                <span class="option-label">Output file name</span>
+                <input type="text" id="merge-output-name" class="form-input" value="merged" spellcheck="false">
+              </label>
+            </div>
+
+            <div class="option-block">
+              <span class="option-label">Page order</span>
+              <div class="segmented-control" role="group" aria-label="Page order">
+                <button class="segment is-active" type="button" data-order="as-is">Keep file order</button>
+                <button class="segment" type="button" data-order="reverse">Reverse file order</button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <label class="checkbox-field">
+                <input type="checkbox" id="merge-bookmarks">
+                <span>Add one bookmark per source file</span>
+              </label>
+            </div>
+
+            <p class="note" id="merge-note">Merge preserves page appearance exactly. Interactive form fields are flattened into the page, so their values are not carried over.</p>
+
+            <button class="btn btn-primary btn-block" id="merge-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Merge PDFs
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ORGANIZE ============ -->
+      <section class="tool-panel" id="panel-organize" role="tabpanel" aria-labelledby="tab-organize" hidden>
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-area">
+              <h2 class="panel-title">Pages</h2>
+              <span id="organize-count-badge" class="badge badge-outline">No document</span>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-outline btn-sm" id="organize-add-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add PDF
+              </button>
+              <button class="btn btn-outline btn-sm" id="organize-clear-btn" type="button" disabled>Clear</button>
+            </div>
+          </div>
+
+          <div class="dropzone dropzone-compact" id="organize-dropzone" tabindex="0" role="button" aria-label="Add PDF files">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <p class="dropzone-title">Drop a PDF here to edit its pages</p>
+            <p class="dropzone-hint">drag pages to reorder, use the buttons to rotate or delete</p>
+          </div>
+
+          <input type="file" id="organize-file-input" accept="application/pdf,.pdf" multiple hidden>
+
+          <div class="page-grid" id="organize-page-grid"></div>
+        </div>
+
+        <div class="panel-grid organize-output">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">Save options</h2>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <span class="option-label">What to save</span>
+              <div class="segmented-control" role="group" aria-label="Save mode">
+                <button class="segment is-active" type="button" data-savemode="edited">Edited document</button>
+                <button class="segment" type="button" data-savemode="range">Split a range</button>
+                <button class="segment" type="button" data-savemode="each">Every page separately</button>
+              </div>
+            </div>
+
+            <div class="option-block" id="organize-range-block" hidden>
+              <label class="option-field">
+                <span class="option-label">Page range</span>
+                <input type="text" id="organize-range-input" class="form-input" placeholder="e.g. 2-5, 8" spellcheck="false">
+              </label>
+              <p class="hint">1-based page numbers of the current order. Ranges are inclusive.</p>
+            </div>
+
+            <div class="option-block">
+              <label class="option-field">
+                <span class="option-label">Output file name</span>
+                <input type="text" id="organize-output-name" class="form-input" value="edited" spellcheck="false">
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="organize-save-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Save PDF
+            </button>
+            <p class="note" id="organize-note"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONVERT ============ -->
+      <section class="tool-panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+        <div class="panel-grid">
+          <!-- Images to PDF -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">
+                  <svg class="icon icon-md" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                  Images to PDF
+                </h2>
+              </div>
+            </div>
+
+            <div class="dropzone dropzone-compact" id="img-dropzone" tabindex="0" role="button" aria-label="Add images">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <p class="dropzone-title">Drop JPG or PNG images</p>
+              <p class="dropzone-hint">one page per image</p>
+            </div>
+            <input type="file" id="img-file-input" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden>
+
+            <ul class="file-list" id="img-file-list"></ul>
+
+            <div class="option-block">
+              <span class="option-label">Page size</span>
+              <div class="segmented-control" role="group" aria-label="Page size">
+                <button class="segment is-active" type="button" data-pagesize="a4">A4</button>
+                <button class="segment" type="button" data-pagesize="letter">Letter</button>
+                <button class="segment" type="button" data-pagesize="fit">Fit to image</button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <span class="option-label">Image fit</span>
+              <div class="segmented-control" role="group" aria-label="Image fit">
+                <button class="segment is-active" type="button" data-fit="contain">Contain</button>
+                <button class="segment" type="button" data-fit="cover">Fill page</button>
+              </div>
+            </div>
+
+            <div class="option-block">
+              <label class="option-field">
+                <span class="option-label">Margin</span>
+                <input type="number" id="img-margin" class="form-input" value="36" min="0" max="120" step="6">
+              </label>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="img-to-pdf-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              Create PDF
+            </button>
+          </div>
+
+          <!-- PDF to images -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">
+                  <svg class="icon icon-md" viewBox="0 0 24 24"><path d="M16 3 21 3 21 8"></path><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>
+                  PDF to Images
+                </h2>
+              </div>
+            </div>
+
+            <div class="dropzone dropzone-compact" id="pdf2img-dropzone" tabindex="0" role="button" aria-label="Add PDF">
+              <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              <p class="dropzone-title">Drop a PDF here</p>
+              <p class="dropzone-hint">exports every page as an image</p>
+            </div>
+            <input type="file" id="pdf2img-file-input" accept="application/pdf,.pdf" hidden>
+
+            <p class="hint" id="pdf2img-file-hint">No file selected.</p>
+
+            <div class="option-block">
+              <span class="option-label">Resolution</span>
+              <div class="segmented-control" role="group" aria-label="Resolution">
+                <button class="segment" type="button" data-dpi="72">Screen</button>
+                <button class="segment is-active" type="button" data-dpi="150">Print</button>
+                <button class="segment" type="button" data-dpi="300">High</button>
+              </div>
+              <p class="hint">300 DPI produces large files and uses a lot of memory.</p>
+            </div>
+
+            <div class="option-block">
+              <span class="option-label">Format</span>
+              <div class="segmented-control" role="group" aria-label="Image format">
+                <button class="segment is-active" type="button" data-format="image/png">PNG</button>
+                <button class="segment" type="button" data-format="image/jpeg">JPEG</button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="pdf2img-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></polyline></svg>
+              Export Images
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ANNOTATE ============ -->
+      <section class="tool-panel" id="panel-annotate" role="tabpanel" aria-labelledby="tab-annotate" hidden>
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title-area">
+              <h2 class="panel-title">Annotate</h2>
+              <span id="annotate-count-badge" class="badge badge-outline">No document</span>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-outline btn-sm" id="annotate-add-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Add PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="dropzone dropzone-compact" id="annotate-dropzone" tabindex="0" role="button" aria-label="Add PDF">
+            <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+            <p class="dropzone-title">Drop a PDF here to annotate it</p>
+            <p class="dropzone-hint">click a page to place text, a signature or a stamp</p>
+          </div>
+          <input type="file" id="annotate-file-input" accept="application/pdf,.pdf" hidden>
+        </div>
+
+        <div class="panel-grid annotate-workspace">
+          <!-- Tool controls -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">Tools</h2>
+              </div>
+            </div>
+
+            <div class="segmented-control segmented-block" role="group" aria-label="Annotation tool">
+              <button class="segment is-active" type="button" data-tool="text">Text</button>
+              <button class="segment" type="button" data-tool="signature">Signature</button>
+              <button class="segment" type="button" data-tool="stamp">Stamp</button>
+              <button class="segment" type="button" data-tool="whiteout">Whiteout</button>
+            </div>
+
+            <!-- Text options -->
+            <div class="tool-options" id="opts-text">
+              <label class="option-field">
+                <span class="option-label">Text</span>
+                <textarea id="annotate-text-input" class="form-input" rows="2" placeholder="Type your text"></textarea>
+              </label>
+              <div class="option-row">
+                <label class="option-field">
+                  <span class="option-label">Size</span>
+                  <input type="number" id="annotate-text-size" class="form-input" value="14" min="4" max="120" step="1">
+                </label>
+                <label class="option-field">
+                  <span class="option-label">Colour</span>
+                  <input type="color" id="annotate-text-color" class="form-input form-color" value="#18181b">
+                </label>
+              </div>
+              <label class="option-field">
+                <span class="option-label">Font</span>
+                <select id="annotate-text-font" class="form-input">
+                  <option value="Helvetica">Helvetica</option>
+                  <option value="TimesRoman">Times</option>
+                  <option value="Courier">Courier</option>
+                </select>
+              </label>
+              <p class="hint">Standard PDF fonts cover Latin characters only.</p>
+            </div>
+
+            <!-- Signature options -->
+            <div class="tool-options" id="opts-signature" hidden>
+              <label class="option-field">
+                <span class="option-label">Signature image (transparent PNG works best)</span>
+                <input type="file" id="annotate-sig-input" accept="image/png,image/jpeg" class="form-input">
+              </label>
+              <div class="option-row">
+                <label class="option-field">
+                  <span class="option-label">Width (pt)</span>
+                  <input type="number" id="annotate-sig-width" class="form-input" value="180" min="20" max="2000" step="5">
+                </label>
+                <label class="option-field">
+                  <span class="option-label">Opacity</span>
+                  <input type="number" id="annotate-sig-opacity" class="form-input" value="1" min="0.1" max="1" step="0.05">
+                </label>
+              </div>
+            </div>
+
+            <!-- Stamp options -->
+            <div class="tool-options" id="opts-stamp" hidden>
+              <label class="option-field">
+                <span class="option-label">Stamp text</span>
+                <input type="text" id="annotate-stamp-text" class="form-input" value="APPROVED" spellcheck="false">
+              </label>
+              <div class="option-row">
+                <label class="option-field">
+                  <span class="option-label">Size</span>
+                  <input type="number" id="annotate-stamp-size" class="form-input" value="36" min="6" max="200" step="1">
+                </label>
+                <label class="option-field">
+                  <span class="option-label">Opacity</span>
+                  <input type="number" id="annotate-stamp-opacity" class="form-input" value="0.25" min="0.05" max="1" step="0.05">
+                </label>
+              </div>
+            </div>
+
+            <!-- Whiteout options -->
+            <div class="tool-options" id="opts-whiteout" hidden>
+              <label class="option-field">
+                <span class="option-label">Cover colour</span>
+                <select id="annotate-whiteout-color" class="form-input">
+                  <option value="#ffffff">White</option>
+                  <option value="#000000">Black</option>
+                </select>
+              </label>
+              <p class="hint warn">
+                A whiteout paints an opaque box over the area. It hides the content on screen but the underlying text is still recoverable — this is not a secure redaction.
+              </p>
+            </div>
+
+            <div class="tool-options" id="opts-page" hidden>
+              <label class="option-field">
+                <span class="option-label">Page-wide options</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="annotate-watermark">
+                <span>Watermark every page</span>
+              </label>
+              <label class="option-field">
+                <span class="option-label">Watermark text</span>
+                <input type="text" id="annotate-watermark-text" class="form-input" value="CONFIDENTIAL" spellcheck="false">
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="annotate-pagenumbers">
+                <span>Add page numbers</span>
+              </label>
+            </div>
+
+            <hr class="divider">
+
+            <button class="btn btn-outline btn-block" id="annotate-page-wide-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="8" y1="8" x2="16" y2="16"></line></svg>
+              Page-wide options
+            </button>
+
+            <button class="btn btn-primary btn-block" id="annotate-save-btn" type="button" disabled>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              Save PDF
+            </button>
+          </div>
+
+          <!-- Page canvas -->
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title-area">
+                <h2 class="panel-title">Pages</h2>
+              </div>
+              <div class="panel-actions">
+                <button class="btn btn-outline btn-sm" id="annotate-prev-btn" type="button" disabled>Prev</button>
+                <span id="annotate-page-label" class="badge badge-outline">—</span>
+                <button class="btn btn-outline btn-sm" id="annotate-next-btn" type="button" disabled>Next</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage" id="annotate-stage">
+              <canvas id="annotate-canvas"></canvas>
+            </div>
+            <p class="hint" id="annotate-hint">Add a PDF to start. Click on the page to place the current tool.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <p>Everything runs locally in your browser. No uploads, no accounts, no tracking.</p>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-container" aria-live="polite">
+    <div id="toast" class="toast" role="status">
+      <svg class="icon icon-md" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span id="toast-message">Done</span>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="lib/pdf-lib.min.js"></script>
+  <script src="lib/jszip.min.js"></script>
+  <script src="lib/pdf.min.js"></script>
+  <script src="scripts.js"></script>
+</body>
+</html>
