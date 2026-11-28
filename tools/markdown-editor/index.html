@@ -22,6 +22,18 @@
     })();
   </script>
 
+  <script>
+    // Track how often this tool is opened, so the tools directory can order the
+    // cards by what the visitor actually uses. Stays on the device.
+    (function () {
+      try {
+        const counts = JSON.parse(localStorage.getItem('tool-usage') || '{}');
+        counts['markdown-editor'] = (counts['markdown-editor'] || 0) + 1;
+        localStorage.setItem('tool-usage', JSON.stringify(counts));
+      } catch (e) { /* storage unavailable — ignore */ }
+    })();
+  </script>
+
   <!-- Inter + JetBrains Mono from Google CDN -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -302,6 +302,18 @@
     })();
   </script>
 
+  <script>
+    // Track how often this tool is opened, so the tools directory can order the
+    // cards by what the visitor actually uses. Stays on the device.
+    (function () {
+      try {
+        const counts = JSON.parse(localStorage.getItem('tool-usage') || '{}');
+        counts['qr-code-generator'] = (counts['qr-code-generator'] || 0) + 1;
+        localStorage.setItem('tool-usage', JSON.stringify(counts));
+      } catch (e) { /* storage unavailable — ignore */ }
+    })();
+  </script>
+
   <div class="container">
 
     <!-- ── Header ── -->

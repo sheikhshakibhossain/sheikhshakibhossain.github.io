@@ -231,6 +231,13 @@
       flex-wrap: wrap;
     }
 
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
     .search-box {
       position: relative;
       display: inline-flex;
@@ -259,6 +266,41 @@
     }
 
     .search-input:focus {
+      border-color: var(--input-focus);
+      box-shadow: 0 0 0 1px var(--input-focus);
+    }
+
+    /* Sort control */
+    .sort-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+    }
+
+    .sort-select {
+      height: 2.25rem;
+      padding: 0 1.75rem 0 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--foreground);
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.5rem center;
+      background-size: 13px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .sort-select:focus {
       border-color: var(--input-focus);
       box-shadow: 0 0 0 1px var(--input-focus);
     }
@@ -311,6 +353,46 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+    }
+
+    /* The folder tag takes the free space, the usage badge and Live badge hug the right */
+    .card-meta .folder-tag {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Usage count shown on the card once a tool has been opened */
+    .usage-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.15rem 0.45rem;
+      border-radius: 9999px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* `display` above would otherwise beat the `hidden` attribute */
+    .usage-count[hidden] {
+      display: none;
+    }
+
+    .usage-count svg {
+      width: 11px;
+      height: 11px;
+      stroke-width: 2;
+      stroke: currentColor;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     .folder-tag {
@@ -445,18 +527,31 @@
         <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
         <input type="text" id="search-input" class="search-input" placeholder="Search tools..." aria-label="Search tools">
       </div>
-      <div id="tools-counter" class="badge">5 Folders / Tools available</div>
+      <div class="toolbar-right">
+        <label class="sort-control" for="sort-select">
+          Sort
+          <select id="sort-select" class="sort-select" aria-label="Sort tools">
+            <option value="usage">Most used</option>
+            <option value="default">Default order</option>
+          </select>
+        </label>
+        <div id="tools-counter" class="badge">5 Folders / Tools available</div>
+      </div>
     </div>
 
     <!-- Tools Grid -->
     <div id="tools-grid" class="tools-grid">
       <!-- Bulk Gmail & Domain Filter Tool -->
-      <a href="bulk-gmail-filter/index.html" class="tool-card" data-title="bulk gmail domain filter email csv uiu">
+      <a href="bulk-gmail-filter/index.html" class="tool-card" data-tool="bulk-gmail-filter" data-title="bulk gmail domain filter email csv uiu">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
               <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               bulk-gmail-filter
+            </span>
+            <span class="usage-count" hidden title="Times opened">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+              <span class="usage-value">0</span>
             </span>
             <span class="badge">Live</span>
           </div>
@@ -481,12 +576,16 @@
       </a>
 
       <!-- QR Code Generator -->
-      <a href="qr-code-generator/index.html" class="tool-card" data-title="qr code generator wifi vcard bkash nagad rocket bank payment whatsapp sms location contact url">
+      <a href="qr-code-generator/index.html" class="tool-card" data-tool="qr-code-generator" data-title="qr code generator wifi vcard bkash nagad rocket bank payment whatsapp sms location contact url">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
               <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               qr-code-generator
+            </span>
+            <span class="usage-count" hidden title="Times opened">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+              <span class="usage-value">0</span>
             </span>
             <span class="badge">Live</span>
           </div>
@@ -511,12 +610,16 @@
         </div>
       </a>
       <!-- Markdown Editor -->
-      <a href="markdown-editor/index.html" class="tool-card" data-title="markdown editor md preview live google docs writer wysiwyg two way sync convert table code block docx pdf export image resize">
+      <a href="markdown-editor/index.html" class="tool-card" data-tool="markdown-editor" data-title="markdown editor md preview live google docs writer wysiwyg two way sync convert table code block docx pdf export image resize">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
               <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               markdown-editor
+            </span>
+            <span class="usage-count" hidden title="Times opened">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+              <span class="usage-value">0</span>
             </span>
             <span class="badge">Live</span>
           </div>
@@ -542,12 +645,16 @@
       </a>
 
       <!-- Mermaid Flowchart Editor -->
-      <a href="mermaid-flowchart/index.html" class="tool-card" data-title="mermaid flowchart diagram editor drag drop live preview rearrange nodes export png jpg svg architecture flow chart sequence">
+      <a href="mermaid-flowchart/index.html" class="tool-card" data-tool="mermaid-flowchart" data-title="mermaid flowchart diagram editor drag drop live preview rearrange nodes export png jpg svg architecture flow chart sequence">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
               <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               mermaid-flowchart
+            </span>
+            <span class="usage-count" hidden title="Times opened">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+              <span class="usage-value">0</span>
             </span>
             <span class="badge">Live</span>
           </div>
@@ -573,12 +680,16 @@
       </a>
 
       <!-- PDF Toolkit -->
-      <a href="pdf-toolkit/index.html" class="tool-card" data-title="pdf toolkit merge split rotate reorder delete pages sign watermark page numbers jpg png to pdf pdf to image convert annotate whiteout stamp client side">
+      <a href="pdf-toolkit/index.html" class="tool-card" data-tool="pdf-toolkit" data-title="pdf toolkit merge split rotate reorder delete pages sign watermark page numbers jpg png to pdf pdf to image convert annotate whiteout stamp client side">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               pdf-toolkit
+            </span>
+            <span class="usage-count" hidden title="Times opened">
+              <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"></polyline><polyline points="15 7 21 7 21 13"></polyline></svg>
+              <span class="usage-value">0</span>
             </span>
             <span class="badge">Live</span>
           </div>
@@ -664,6 +775,93 @@
       });
       emptyState.style.display = visible === 0 ? 'block' : 'none';
       counter.textContent = `${visible} Folder${visible === 1 ? '' : 's'} / Tool${visible === 1 ? '' : 's'}`;
+    });
+
+    // ── Usage tracking & dynamic ordering ──────────────────────────────────
+    // Each tool page bumps its own counter in localStorage when it is opened.
+    // The directory then reorders the cards so the tools the visitor actually
+    // reaches for come first. Everything stays on the device — nothing is sent
+    // anywhere. Matches the 'theme-mode' key convention used elsewhere.
+
+    const USAGE_KEY = 'tool-usage';
+    const ORDER_KEY = 'tool-usage-order';
+
+    // localStorage throws in some privacy modes, so every access is guarded.
+    function readUsage() {
+      try {
+        const raw = localStorage.getItem(USAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function readOrderMode() {
+      try {
+        return localStorage.getItem(ORDER_KEY) === 'default' ? 'default' : 'usage';
+      } catch (e) {
+        return 'usage';
+      }
+    }
+
+    function writeOrderMode(mode) {
+      try {
+        localStorage.setItem(ORDER_KEY, mode);
+      } catch (e) { /* storage unavailable — the choice just won't persist */ }
+    }
+
+    const grid = document.getElementById('tools-grid');
+    const sortSelect = document.getElementById('sort-select');
+
+    // Remember the order the cards were authored in, so "Default order" can
+    // always restore it no matter how many times the grid has been reordered.
+    const authoredOrder = Array.from(cards).map(card => card.getAttribute('data-tool'));
+
+    function applyUsageBadges(counts) {
+      cards.forEach(card => {
+        const slug = card.getAttribute('data-tool');
+        const count = Number(counts[slug]) || 0;
+        const badge = card.querySelector('.usage-count');
+        if (!badge) return;
+        if (count > 0) {
+          badge.querySelector('.usage-value').textContent = count;
+          badge.hidden = false;
+        } else {
+          badge.hidden = true;
+        }
+      });
+    }
+
+    function applyOrder(mode, counts) {
+      // Ties keep their authored order, so the sort is stable and predictable.
+      const ranked = Array.from(cards).sort((a, b) => {
+        if (mode === 'default') {
+          return authoredOrder.indexOf(a.getAttribute('data-tool')) - authoredOrder.indexOf(b.getAttribute('data-tool'));
+        }
+        const diff = (Number(counts[b.getAttribute('data-tool')]) || 0) - (Number(counts[a.getAttribute('data-tool')]) || 0);
+        if (diff !== 0) return diff;
+        return authoredOrder.indexOf(a.getAttribute('data-tool')) - authoredOrder.indexOf(b.getAttribute('data-tool'));
+      });
+
+      // Moving the nodes keeps the visual order and the keyboard tab order in
+      // sync, which setting a CSS `order` would not do.
+      ranked.forEach(card => grid.appendChild(card));
+    }
+
+    function render() {
+      const counts = readUsage();
+      const mode = readOrderMode();
+      sortSelect.value = mode;
+      applyUsageBadges(counts);
+      applyOrder(mode, counts);
+    }
+
+    render();
+
+    sortSelect.addEventListener('change', (e) => {
+      writeOrderMode(e.target.value);
+      render();
     });
   </script>
 </body>
