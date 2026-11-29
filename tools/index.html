@@ -21,6 +21,33 @@
     })();
   </script>
 
+  <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -506,11 +533,11 @@
       </div>
 
       <div class="header-actions">
-        <a href="../index.html" class="btn btn-outline" title="Back to Portfolio">
+        <a href="../" class="btn btn-outline" title="Back to Portfolio">
           <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           Portfolio
         </a>
-        <a href="../trackme/index.html" class="btn btn-outline" title="Check my availability and book a counseling appointment">
+        <a href="../trackme/" class="btn btn-outline" title="Check my availability and book a counseling appointment">
           <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           Track Me
         </a>
@@ -542,7 +569,7 @@
     <!-- Tools Grid -->
     <div id="tools-grid" class="tools-grid">
       <!-- Bulk Gmail & Domain Filter Tool -->
-      <a href="bulk-gmail-filter/index.html" class="tool-card" data-tool="bulk-gmail-filter" data-title="bulk gmail domain filter email csv uiu">
+      <a href="bulk-gmail-filter/" class="tool-card" data-tool="bulk-gmail-filter" data-title="bulk gmail domain filter email csv uiu">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
@@ -576,7 +603,7 @@
       </a>
 
       <!-- QR Code Generator -->
-      <a href="qr-code-generator/index.html" class="tool-card" data-tool="qr-code-generator" data-title="qr code generator wifi vcard bkash nagad rocket bank payment whatsapp sms location contact url">
+      <a href="qr-code-generator/" class="tool-card" data-tool="qr-code-generator" data-title="qr code generator wifi vcard bkash nagad rocket bank payment whatsapp sms location contact url">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
@@ -610,7 +637,7 @@
         </div>
       </a>
       <!-- Markdown Editor -->
-      <a href="markdown-editor/index.html" class="tool-card" data-tool="markdown-editor" data-title="markdown editor md preview live google docs writer wysiwyg two way sync convert table code block docx pdf export image resize">
+      <a href="markdown-editor/" class="tool-card" data-tool="markdown-editor" data-title="markdown editor md preview live google docs writer wysiwyg two way sync convert table code block docx pdf export image resize">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
@@ -645,7 +672,7 @@
       </a>
 
       <!-- Mermaid Flowchart Editor -->
-      <a href="mermaid-flowchart/index.html" class="tool-card" data-tool="mermaid-flowchart" data-title="mermaid flowchart diagram editor drag drop live preview rearrange nodes export png jpg svg architecture flow chart sequence">
+      <a href="mermaid-flowchart/" class="tool-card" data-tool="mermaid-flowchart" data-title="mermaid flowchart diagram editor drag drop live preview rearrange nodes export png jpg svg architecture flow chart sequence">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">
@@ -680,7 +707,7 @@
       </a>
 
       <!-- PDF Toolkit -->
-      <a href="pdf-toolkit/index.html" class="tool-card" data-tool="pdf-toolkit" data-title="pdf toolkit merge split rotate reorder delete pages sign watermark page numbers jpg png to pdf pdf to image convert annotate whiteout stamp client side">
+      <a href="pdf-toolkit/" class="tool-card" data-tool="pdf-toolkit" data-title="pdf toolkit merge split rotate reorder delete pages sign watermark page numbers jpg png to pdf pdf to image convert annotate whiteout stamp client side">
         <div class="card-top">
           <div class="card-meta">
             <span class="folder-tag">

@@ -734,7 +734,7 @@
     '',
     '---',
     '',
-    'A [link to the tools directory](../index.html) and an image:',
+    'A [link to the tools directory](../) and an image:',
     '',
     '![Logo](../../images/favicon.png)',
     '',

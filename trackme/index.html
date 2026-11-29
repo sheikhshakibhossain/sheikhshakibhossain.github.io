@@ -22,6 +22,33 @@
     })();
   </script>
 
+  <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +76,7 @@
       </div>
 
       <div class="header-actions">
-        <a href="../index.html" class="btn btn-outline" title="Back to Portfolio">
+        <a href="../" class="btn btn-outline" title="Back to Portfolio">
           <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
           Portfolio
         </a>

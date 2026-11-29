@@ -303,6 +303,33 @@
   </script>
 
   <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
+  <script>
     // Track how often this tool is opened, so the tools directory can order the
     // cards by what the visitor actually uses. Stays on the device.
     (function () {
@@ -331,12 +358,12 @@
         <p class="site-desc">Generate standard QR codes for URLs, WiFi, contacts, payments, messaging and more. Everything runs locally — your data never leaves your browser.</p>
       </div>
       <div class="header-actions">
-        <a href="../index.html" class="btn btn-outline btn-sm">
+        <a href="../" class="btn btn-outline btn-sm">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
           Tools
         </a>
-        <a href="../../index.html" class="btn btn-outline btn-sm">Portfolio</a>
-        <a href="../../trackme/index.html" class="btn btn-outline btn-sm" title="Check my availability and book a counseling appointment">
+        <a href="../../" class="btn btn-outline btn-sm">Portfolio</a>
+        <a href="../../trackme/" class="btn btn-outline btn-sm" title="Check my availability and book a counseling appointment">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           Track Me
         </a>

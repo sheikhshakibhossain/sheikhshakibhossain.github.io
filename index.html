@@ -34,6 +34,33 @@
     })();
   </script>
 
+  <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
   <style>
     /* shadcn/ui Inspired Black & White Monochrome Design System */
     :root {
@@ -1382,21 +1409,21 @@
           <a href="#awards" class="nav-link">International Awards</a>
           <a href="#experience" class="nav-link">Experience</a>
           <a href="#research" class="nav-link">Research</a>
-          <!-- <a href="tools/index.html" class="nav-link">Tools</a> -->
+          <!-- <a href="tools/" class="nav-link">Tools</a> -->
         </div>
 
         <div class="nav-actions">
-          <a href="courses/index.html" class="btn btn-outline btn-sm" title="Browse Courses Directory">
+          <a href="courses/" class="btn btn-outline btn-sm" title="Browse Courses Directory">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
             Courses
           </a>
 
-          <a href="tools/index.html" class="btn btn-outline btn-sm" title="View Developer Tools Directory">
+          <a href="tools/" class="btn btn-outline btn-sm" title="View Developer Tools Directory">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
             Tools
           </a>
 
-          <a href="trackme/index.html" class="btn btn-outline btn-sm" title="Check my availability and book a counseling appointment">
+          <a href="trackme/" class="btn btn-outline btn-sm" title="Check my availability and book a counseling appointment">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
             Track Me
           </a>
@@ -1429,9 +1456,9 @@
       <a href="#awards" class="nav-link mobile-link">International Awards</a>
       <a href="#experience" class="nav-link mobile-link">Experience</a>
       <a href="#research" class="nav-link mobile-link">Research</a>
-      <a href="courses/index.html" class="nav-link mobile-link">Courses</a>
-      <a href="tools/index.html" class="nav-link mobile-link">Tools &amp; Utilities</a>
-      <a href="trackme/index.html" class="nav-link mobile-link">Track Me</a>
+      <a href="courses/" class="nav-link mobile-link">Courses</a>
+      <a href="tools/" class="nav-link mobile-link">Tools &amp; Utilities</a>
+      <a href="trackme/" class="nav-link mobile-link">Track Me</a>
       <button type="button" class="nav-link mobile-link cv-trigger" data-cv-open>View CV (PDF)</button>
     </div>
   </nav>
@@ -1464,11 +1491,11 @@
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
               View CV
             </button>
-            <a href="courses/index.html" class="btn btn-outline btn-sm" title="Browse Courses Directory">
+            <a href="courses/" class="btn btn-outline btn-sm" title="Browse Courses Directory">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
               Courses
             </a>
-            <a href="tools/index.html" class="btn btn-outline btn-sm" title="Explore Developer Tools Directory">
+            <a href="tools/" class="btn btn-outline btn-sm" title="Explore Developer Tools Directory">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               Tools Directory
             </a>
@@ -2018,11 +2045,11 @@
           </p>
         </div>
         <div class="tools-spotlight-actions">
-          <a href="courses/index.html" class="btn btn-primary btn-lg">
+          <a href="courses/" class="btn btn-primary btn-lg">
             <span>Explore Courses</span>
             <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
-          <a href="tools/index.html" class="btn btn-outline btn-lg">
+          <a href="tools/" class="btn btn-outline btn-lg">
             <span>Explore Tools Directory</span>
             <svg class="icon" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </a>
@@ -2043,8 +2070,8 @@
           <a href="https://www.linkedin.com/in/sheikhshakibhossa1n" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn</a>
           <a href="https://x.com/SheikhShak1b" target="_blank" rel="noopener noreferrer" class="footer-link">X (Twitter)</a>
           <a href="https://wa.me/SheikhShakibHossa1n" target="_blank" rel="noopener noreferrer" class="footer-link">WhatsApp</a>
-          <a href="courses/index.html" class="footer-link">Courses</a>
-          <a href="tools/index.html" class="footer-link">Tools</a>
+          <a href="courses/" class="footer-link">Courses</a>
+          <a href="tools/" class="footer-link">Tools</a>
           <button type="button" class="footer-link cv-trigger" data-cv-open>CV</button>
         </div>
       </div>
