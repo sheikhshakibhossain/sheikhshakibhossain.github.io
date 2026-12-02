@@ -1244,125 +1244,6 @@
       color: var(--foreground);
     }
 
-    /* CV Preview Modal */
-    .cv-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 1.25rem;
-      background: rgba(9, 9, 11, 0.6);
-      -webkit-backdrop-filter: blur(4px);
-      backdrop-filter: blur(4px);
-    }
-
-    .cv-modal.open {
-      display: flex;
-      animation: cv-fade-in 0.2s ease;
-    }
-
-    .cv-modal-panel {
-      display: flex;
-      flex-direction: column;
-      width: min(1000px, 100%);
-      height: min(90vh, 900px);
-      background: var(--card);
-      color: var(--card-foreground);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-md);
-      overflow: hidden;
-      animation: cv-scale-in 0.2s ease;
-    }
-
-    .cv-modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.9rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .cv-modal-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-
-    .cv-modal-body {
-      flex: 1;
-      overflow: hidden;
-      background: var(--muted);
-    }
-
-    .cv-modal-body embed {
-      display: block;
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    .cv-modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      padding: 0.75rem 1.25rem;
-      border-top: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    /* Anchor-styled CV triggers rendered as buttons */
-    .cv-trigger {
-      background: none;
-      border: none;
-      padding: 0;
-      font: inherit;
-      color: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    @keyframes cv-fade-in {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-
-    @keyframes cv-scale-in {
-      from { opacity: 0; transform: scale(0.97); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    @media (max-width: 640px) {
-      .cv-modal {
-        padding: 0;
-      }
-
-      .cv-modal-panel {
-        width: 100%;
-        height: 100%;
-        border-radius: 0;
-        border: none;
-      }
-
-      .cv-modal-header,
-      .cv-modal-footer {
-        padding-left: 1rem;
-        padding-right: 1rem;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .cv-modal.open,
-      .cv-modal-panel {
-        animation: none;
-      }
-    }
-
     /* Copy Feedback Toast */
     .toast {
       position: fixed;
@@ -1428,11 +1309,6 @@
             Track Me
           </a>
 
-          <button type="button" class="btn btn-primary btn-sm" data-cv-open title="View CV">
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-            CV
-          </button>
-
           <!-- Theme Toggle Button -->
           <button id="theme-btn" class="btn btn-outline btn-icon-only btn-sm" aria-label="Toggle theme" title="Toggle theme">
             <!-- Sun icon for dark mode -->
@@ -1459,7 +1335,6 @@
       <a href="courses/" class="nav-link mobile-link">Courses</a>
       <a href="tools/" class="nav-link mobile-link">Tools &amp; Utilities</a>
       <a href="trackme/" class="nav-link mobile-link">Track Me</a>
-      <button type="button" class="nav-link mobile-link cv-trigger" data-cv-open>View CV (PDF)</button>
     </div>
   </nav>
 
@@ -1487,10 +1362,6 @@
           </p>
 
           <div class="hero-actions-compact">
-            <button type="button" class="btn btn-primary btn-sm" data-cv-open title="View CV (PDF)">
-              <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-              View CV
-            </button>
             <a href="courses/" class="btn btn-outline btn-sm" title="Browse Courses Directory">
               <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
               Courses
@@ -2072,7 +1943,6 @@
           <a href="https://wa.me/SheikhShakibHossa1n" target="_blank" rel="noopener noreferrer" class="footer-link">WhatsApp</a>
           <a href="courses/" class="footer-link">Courses</a>
           <a href="tools/" class="footer-link">Tools</a>
-          <button type="button" class="footer-link cv-trigger" data-cv-open>CV</button>
         </div>
       </div>
     </div>
@@ -2080,28 +1950,6 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="toast">Copied to clipboard</div>
-
-  <!-- CV Preview Modal -->
-  <div id="cv-modal" class="cv-modal" role="dialog" aria-modal="true" aria-labelledby="cv-modal-title" hidden>
-    <div class="cv-modal-panel">
-      <div class="cv-modal-header">
-        <h2 id="cv-modal-title" class="cv-modal-title">Curriculum Vitae</h2>
-        <button type="button" class="btn btn-outline btn-icon-only btn-sm cv-modal-close" aria-label="Close CV preview">
-          <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-      <div class="cv-modal-body">
-        <embed id="cv-frame" src="Shakib_CV.pdf#toolbar=0&amp;navpanes=0&amp;view=FitH" type="application/pdf" title="CV preview">
-      </div>
-      <div class="cv-modal-footer">
-        <button type="button" class="btn btn-outline btn-sm" data-cv-close>Close</button>
-        <a href="Shakib_CV.pdf" class="btn btn-primary btn-sm" download>
-          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-          Download
-        </a>
-      </div>
-    </div>
-  </div>
 
   <!-- JavaScript for Theme & Interactions -->
   <script>
@@ -2166,76 +2014,6 @@
         link.addEventListener('click', () => {
           mobilePanel.classList.remove('open');
         });
-      });
-    }
-
-    // CV Preview Modal
-    const cvModal = document.getElementById('cv-modal');
-    const cvFrame = document.getElementById('cv-frame');
-    const CV_SRC = 'Shakib_CV.pdf#toolbar=0&navpanes=0&view=FitH';
-
-    if (cvModal && cvFrame) {
-      let lastFocused = null;
-
-      const cvFocusables = () => Array.from(
-        cvModal.querySelectorAll('button, a[href]')
-      ).filter((el) => !el.hasAttribute('disabled') && el.offsetParent !== null);
-
-      function openCvModal() {
-        lastFocused = document.activeElement;
-        // Re-assign the source on every open so the PDF always renders
-        cvFrame.setAttribute('src', CV_SRC);
-        cvModal.removeAttribute('hidden');
-        cvModal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        const closeBtn = cvModal.querySelector('.cv-modal-close');
-        if (closeBtn) closeBtn.focus();
-      }
-
-      function closeCvModal() {
-        cvModal.classList.remove('open');
-        cvModal.setAttribute('hidden', '');
-        document.body.style.overflow = '';
-        if (lastFocused) lastFocused.focus();
-      }
-
-      document.querySelectorAll('[data-cv-open]').forEach((trigger) => {
-        trigger.addEventListener('click', openCvModal);
-      });
-
-      cvModal.querySelectorAll('[data-cv-close], .cv-modal-close').forEach((btn) => {
-        btn.addEventListener('click', closeCvModal);
-      });
-
-      // Clicking the backdrop (outside the panel) closes the modal
-      cvModal.addEventListener('click', (e) => {
-        if (e.target === cvModal) closeCvModal();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (!cvModal.classList.contains('open')) return;
-
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          closeCvModal();
-          return;
-        }
-
-        // Trap focus inside the modal
-        if (e.key === 'Tab') {
-          const focusables = cvFocusables();
-          if (focusables.length === 0) return;
-          const first = focusables[0];
-          const last = focusables[focusables.length - 1];
-
-          if (e.shiftKey && document.activeElement === first) {
-            e.preventDefault();
-            last.focus();
-          } else if (!e.shiftKey && document.activeElement === last) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
       });
     }
 
