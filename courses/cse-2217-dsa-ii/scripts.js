@@ -585,12 +585,12 @@
     return -1;
   }
 
-  // Opens a deck in its own window. The window is the course page with a
-  // ?deck=... parameter, so the popup uses the same viewer as the page and
-  // can show a .pptx, which the browser's own file viewer cannot.
+  // Opens a deck in its own window. The window is viewer.html with a
+  // ?deck=... parameter, so the popup shows the slide and its tools and
+  // nothing else — no site header, no sidebar, no lesson text. The viewer
+  // can also show a .pptx, which the browser's own file viewer cannot.
   function openDeckInPopup(deck, index) {
-    const url = window.location.pathname + '?' + DECK_PARAM +
-      encodeURIComponent(deckId(deck)) + '#slides';
+    const url = 'viewer.html?' + DECK_PARAM + encodeURIComponent(deckId(deck));
 
     const features = 'width=1180,height=820,menubar=no,toolbar=no,' +
       'location=no,status=no,scrollbars=yes';
@@ -599,10 +599,7 @@
     if (!popup) {
       // The browser blocked the popup. Fall back to opening it in this tab,
       // which is still better than doing nothing at all.
-      window.location.search = '?' + DECK_PARAM +
-        encodeURIComponent(deckId(deck));
-      showLesson('slides');
-      openDeck(index);
+      window.location.href = url;
       return;
     }
 

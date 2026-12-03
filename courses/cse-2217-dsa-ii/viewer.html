@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slide viewer | CSE 2217 – Data Structure and Algorithms II | Sheikh Shakib Hossain</title>
+  <meta name="author" content="Sheikh Shakib Hossain">
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+
+  <script>
+    // Early theme script to prevent FOUC (Flash of Unstyled Content)
+    (function () {
+      const savedTheme = localStorage.getItem('theme-mode');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<!--
+  The standalone slide viewer.
+
+  This page shows one deck and nothing else: the slide itself, the toolbar
+  (navigation, zoom, thumbnails, presentation mode) and a strip of slide
+  thumbnails. There is no site header, no sidebar and no lesson text, so it
+  can be opened in a popup window without any of the course chrome coming
+  along.
+
+  The deck is named with a ?deck=<id> query parameter, where <id> is the
+  file name without its extension:
+
+      viewer.html?deck=13-graph-searching
+
+  The page works over both http:// (GitHub Pages) and file://.
+-->
+<body class="viewer-page">
+  <!-- Deck title bar -->
+  <header class="viewer-topbar">
+    <div class="viewer-topbar-info">
+      <span class="viewer-topbar-title" id="viewer-title">Slide viewer</span>
+      <span class="viewer-topbar-file" id="viewer-file"></span>
+    </div>
+
+    <button type="button" class="btn btn-outline btn-sm" id="viewer-close">
+      <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      Close
+    </button>
+  </header>
+
+  <!-- Toolbar -->
+  <div class="viewer-toolbar" id="viewer-toolbar" hidden>
+    <div class="toolbar-group">
+      <button type="button" class="vt-btn" id="vt-prev" title="Previous slide (←)" aria-label="Previous slide">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+      <span class="slide-counter">
+        <span id="vt-current">1</span> / <span id="vt-total">1</span>
+      </span>
+      <button type="button" class="vt-btn" id="vt-next" title="Next slide (→)" aria-label="Next slide">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+    </div>
+
+    <div class="toolbar-group">
+      <button type="button" class="vt-btn" id="vt-zoom-out" title="Zoom out (−)" aria-label="Zoom out">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+      </button>
+      <span class="zoom-readout" id="vt-zoom-label">100%</span>
+      <button type="button" class="vt-btn" id="vt-zoom-in" title="Zoom in (+)" aria-label="Zoom in">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line><line x1="11" y1="8" x2="11" y2="14"></line></svg>
+      </button>
+      <button type="button" class="vt-btn vt-btn-text" id="vt-zoom-reset" title="Reset zoom (0)">Reset</button>
+    </div>
+
+    <div class="toolbar-group">
+      <button type="button" class="vt-btn" id="vt-thumbs-toggle" title="Toggle slide thumbnails (T)" aria-label="Toggle thumbnails">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+      </button>
+      <button type="button" class="vt-btn vt-btn-text" id="vt-present" title="Presentation mode (F)">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+        Present
+      </button>
+    </div>
+  </div>
+
+  <!-- Stage -->
+  <div class="viewer-stage" id="viewer-stage">
+    <div class="viewer-thumbnails" id="viewer-thumbnails" hidden>
+      <div class="thumbs-header">Slides</div>
+      <div class="thumbs-list" id="thumbs-list"></div>
+    </div>
+
+    <div class="viewer-canvas-wrap" id="viewer-canvas-wrap">
+      <div class="viewer-loading" id="viewer-loading" hidden>
+        <div class="spinner"></div>
+        <span id="viewer-loading-text">Loading…</span>
+      </div>
+      <div class="viewer-error" id="viewer-error" hidden>
+        <svg class="icon" viewBox="0 0 24 24" style="width:32px;height:32px"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <h3 id="viewer-error-title">Could not open this file</h3>
+        <p id="viewer-error-text"></p>
+      </div>
+      <div class="viewer-empty" id="viewer-empty">
+        <svg class="icon" viewBox="0 0 24 24" style="width:36px;height:36px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+        <h3>No deck selected</h3>
+        <p>
+          Open this page with a <code>?deck=</code> parameter naming the deck to
+          show, for example <code>viewer.html?deck=13-graph-searching</code>.
+        </p>
+      </div>
+      <!-- PPTX slides are rendered here by pptx-preview -->
+      <div class="viewer-pptx" id="viewer-pptx"></div>
+      <!-- PDF pages are rendered as canvases here by pdf.js -->
+      <div class="viewer-pdf" id="viewer-pdf"></div>
+    </div>
+  </div>
+
+  <p class="viewer-hint">
+    <strong>Shortcuts:</strong>
+    <kbd>←</kbd>/<kbd>→</kbd> navigate ·
+    <kbd>+</kbd>/<kbd>−</kbd> zoom ·
+    <kbd>0</kbd> reset zoom ·
+    <kbd>F</kbd> presentation mode ·
+    <kbd>T</kbd> thumbnails ·
+    <kbd>Esc</kbd> exit presentation
+  </p>
+
+  <script src="slides/manifest.js"></script>
+  <script src="lib/pptx-preview.umd.js"></script>
+  <script src="lib/pdf.min.js"></script>
+  <script src="viewer.js"></script>
+</body>
+</html>

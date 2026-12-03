@@ -1,0 +1,200 @@
+/* The standalone slide viewer.
+ *
+ * styles.css already has every component the viewer needs — the toolbar,
+ * the stage, the thumbnails, the loading and error states. This file only
+ * adds the layout of the page itself, which is the same set of components
+ * without the course around them.
+ *
+ * The viewer page is deliberately its own file rather than a mode of the
+ * course page, so that opening a deck in a popup window does not drag the
+ * site header, the lesson sidebar and the lesson text along with it.
+ */
+
+/* ===== page shell ===== */
+
+body.viewer-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--background);
+}
+
+/* The course page centres its content in a column; the viewer fills the
+   window instead. */
+body.viewer-page .app-container {
+  padding: 0;
+  max-width: none;
+}
+
+/* ===== the title bar ===== */
+
+.viewer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex: none;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.viewer-topbar-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.viewer-topbar-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer-topbar-file {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .viewer-topbar-file {
+    display: none;
+  }
+}
+
+/* ===== the toolbar ===== */
+
+/* In the course page the toolbar sits inside the lesson column and sticks
+   to the top of it. Here it is a row of its own under the title bar. */
+body.viewer-page .viewer-toolbar {
+  position: static;
+  flex: none;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: none;
+}
+
+/* On a narrow screen the three groups do not fit on one line, so they wrap
+   rather than running off the edge. */
+@media (max-width: 620px) {
+  body.viewer-page .viewer-toolbar {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  /* The hint line takes two rows on a phone; it is not worth the space. */
+  body.viewer-page .viewer-hint {
+    display: none;
+  }
+}
+
+/* ===== the stage ===== */
+
+body.viewer-page .viewer-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+}
+
+body.viewer-page .viewer-thumbnails {
+  flex: 0 0 168px;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+}
+
+body.viewer-page .viewer-canvas-wrap {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* ===== the hint line ===== */
+
+body.viewer-page .viewer-hint {
+  flex: none;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.72rem;
+}
+
+/* ===== presentation mode ===== */
+
+/* Presentation mode fills the window with the slide and leaves the toolbar
+   as a slim bar over it. The title bar and the hint line go away so the
+   slide is the only thing on screen. */
+body.presenting .viewer-topbar,
+body.presenting .viewer-hint {
+  display: none !important;
+}
+
+body.presenting .viewer-stage {
+  height: 100vh;
+  min-height: 100vh;
+}
+
+body.presenting .viewer-canvas-wrap {
+  background: #000;
+  padding: 1.5rem;
+}
+
+body.presenting .viewer-thumbnails {
+  display: none !important;
+}
+
+body.presenting .viewer-toolbar {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  opacity: 0.25;
+  transition: opacity 0.2s ease;
+  box-shadow: var(--shadow-md);
+  /* A fixed element is sized against the viewport, so the toolbar would
+     otherwise shrink to half the screen and wrap its three groups onto
+     separate lines — a tall white strip over the slide. Pin it to the
+     bottom only and let it size to its content. */
+  top: auto;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+body.presenting .viewer-toolbar:hover,
+body.presenting .viewer-toolbar:focus-within {
+  opacity: 1;
+}
+
+/* A subtle click-to-exit affordance in presentation mode. */
+body.presenting .viewer-canvas-wrap::after {
+  content: "Press Esc to exit";
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  z-index: 30;
+}

@@ -1125,6 +1125,14 @@ body.presenting .viewer-toolbar {
   opacity: 0.25;
   transition: opacity 0.2s ease;
   box-shadow: var(--shadow-md);
+  /* The base rule sticks the toolbar to the top of the page. As a fixed
+     element it would then be anchored to the top and the bottom at once
+     and stretch into a tall white strip over the slide. Pin it to the
+     bottom only and let it size to its content. */
+  top: auto;
+  flex-wrap: nowrap;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
 }
 
 body.presenting .viewer-toolbar:hover,

@@ -258,6 +258,9 @@ courses/cse-2217-dsa-ii/
   index.html
   styles.css
   scripts.js
+  viewer.html              # the standalone viewer — opens in a popup
+  viewer.js
+  viewer.css
   lib/                     # vendored renderers, loaded with script tags
     pptx-preview.umd.js
     pdf.min.js
@@ -326,22 +329,22 @@ slides/                                    19 files
 ### Opening a deck in a popup
 
 Clicking a file opens the deck in a **popup window** rather than replacing the
-current page, so the notes and the tree stay where they are. The popup is the
-course page itself with a `?deck=<id>` query and the `#slides` fragment:
+current page, so the notes and the tree stay where they are. The popup is a
+standalone viewer page with a `?deck=<id>` query:
 
 ```
-courses/cse-2217-dsa-ii/index.html?deck=02-algorithm-analysis-asymptotic-notation#slides
+courses/cse-2217-dsa-ii/viewer.html?deck=02-algorithm-analysis-asymptotic-notation
 ```
 
-`<id>` is the file name without its extension. The popup then opens the
-**Slide Decks** section directly on that deck instead of the first one, and
-the tree highlights it as active.
+`<id>` is the file name without its extension.
 
-The query string survives navigation inside the page — `showLesson()` rewrites
-only the fragment and keeps `window.location.search` — so the popup keeps
-pointing at the same deck when the reader switches lessons.
+`viewer.html` is a page of its own. It shows the slide, the toolbar
+(navigation, zoom, thumbnails, presentation mode) and nothing else — no site
+header, no lesson sidebar, no lesson text — so the popup is only the deck and
+the tools that go with it. It has its own `viewer.js` and `viewer.css`; the
+component styles come from `styles.css`, which both pages load.
 
-If the browser blocks the popup, the page falls back to opening the deck in
+If the browser blocks the popup, the page falls back to opening the viewer in
 the current tab instead of doing nothing.
 
 ### Deep-linking a deck
@@ -350,10 +353,13 @@ Because the deck is identified by a plain query parameter, a deck can be
 linked to directly:
 
 ```html
-<a href="courses/cse-2217-dsa-ii/index.html?deck=13-graph-searching#slides">
+<a href="courses/cse-2217-dsa-ii/viewer.html?deck=13-graph-searching">
   Graph searching slides
 </a>
 ```
+
+Over `file://` the decks are not reachable at all, so this link only works on
+the hosted site.
 
 Over `file://` the decks are not reachable at all, so this link only works on
 the hosted site.
