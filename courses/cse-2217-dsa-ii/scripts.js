@@ -94,12 +94,16 @@
     }
 
     if (matched) {
-      // The deck a popup window opened on is named in the query string, so
-      // the query is kept as it is and only the fragment is replaced.
-      // Otherwise the deep link is lost and the popup cannot be reloaded
-      // or shared.
+      // A deck named in the URL — ?deck=... or #deck=... — is kept as it is
+      // and only the lesson part of the fragment is replaced. Otherwise the
+      // deep link is lost and the deck cannot be reloaded or shared.
+      const hash = window.location.hash || '';
+      const deckInHash = hash.indexOf('#' + DECK_PARAM) === 0
+        ? hash.slice(1)
+        : '';
+
       history.replaceState(null, '', window.location.pathname +
-        window.location.search + '#' + id);
+        window.location.search + '#' + (deckInHash || id));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -138,8 +142,19 @@
   }
 
   // Open the lesson named in the URL hash, otherwise the first one.
+  //
+  // A hash that names a deck rather than a lesson — #deck=13-graph-searching
+  // — is left alone. The slides section is shown for it and the deck is
+  // opened once the manifest has loaded. Replacing it with the first
+  // lesson would throw the deck away.
   function openInitial() {
     const fromHash = window.location.hash.replace('#', '');
+
+    if (fromHash.indexOf(DECK_PARAM) !== -1) {
+      showLesson('slides');
+      return;
+    }
+
     const target = sections.some(function (s) { return s.id === fromHash; })
       ? fromHash
       : (buttons.length ? buttons[0].getAttribute('data-lesson') : '');
@@ -148,6 +163,10 @@
 
   window.addEventListener('hashchange', function () {
     const fromHash = window.location.hash.replace('#', '');
+    if (fromHash.indexOf(DECK_PARAM) !== -1) {
+      showLesson('slides');
+      return;
+    }
     if (fromHash) showLesson(fromHash);
   });
 
@@ -185,6 +204,10 @@
   const btnThumbs = document.getElementById('vt-thumbs-toggle');
   const btnPresent = document.getElementById('vt-present');
   const btnBackToNotes = document.getElementById('viewer-back-to-notes');
+  const overlay = document.getElementById('deck-overlay');
+  const overlayTitle = document.getElementById('deck-overlay-title');
+  const overlayFile = document.getElementById('deck-overlay-file');
+  const btnOverlayClose = document.getElementById('deck-overlay-close');
 
   const PDF_WORKER = 'lib/pdf.worker.min.js';
 
@@ -292,7 +315,13 @@
 
     if (hidden) slidesSection.classList.remove('active');
 
-    measuredStageWidth = Math.max(320, Math.min(960, Math.floor(available)));
+    // The cap keeps the slide readable on a wide screen: a slide rendered
+    // edge to edge across a large monitor is hard to take in. The overlay
+    // has more room than the lesson column, so it is allowed a larger
+    // slide there.
+    var cap = (overlay && !overlay.hidden) ? 1200 : 960;
+
+    measuredStageWidth = Math.max(320, Math.min(cap, Math.floor(available)));
     return measuredStageWidth;
   }
 
@@ -537,12 +566,13 @@
     type.textContent = (deck.type || fileExtension(deck.file)).toUpperCase();
     file.appendChild(type);
 
-    // Clicking a file opens it in its own window. The popup is the same
-    // page with a #deck=... hash, so it renders the deck with the same
-    // viewer — the browser's own file viewer cannot show a .pptx at all.
+    // Clicking a file opens it in the overlay on this page — the slide and
+    // its tools, with the browser's own file viewer nowhere in sight. The
+    // browser's file viewer cannot show a .pptx at all, so the deck is
+    // rendered here instead.
     file.addEventListener('click', function (event) {
       event.preventDefault();
-      openDeckInPopup(deck, index);
+      openDeck(index);
     });
 
     return file;
@@ -585,28 +615,40 @@
     return -1;
   }
 
-  // Opens a deck in its own window. The window is viewer.html with a
-  // ?deck=... parameter, so the popup shows the slide and its tools and
-  // nothing else — no site header, no sidebar, no lesson text. The viewer
-  // can also show a .pptx, which the browser's own file viewer cannot.
-  function openDeckInPopup(deck, index) {
-    const url = 'viewer.html?' + DECK_PARAM + encodeURIComponent(deckId(deck));
+  // Opens the overlay that shows the deck on top of the page.
+  //
+  // The deck used to open in a second browser window. A browser popup
+  // always keeps an address bar and a title bar, so it could never show
+  // "just the slide and its tools", and Chrome promotes a popup that is
+  // larger than the screen to a full browser window. The overlay has
+  // neither problem: it is part of this page, so it is exactly the slide
+  // and the tools, on any screen.
+  function openOverlay(deck) {
+    if (!overlay) return;
 
-    // The popup=yes feature is what makes this a popup window rather than a
-    // full browser window with a tab strip and an address bar. The rest of
-    // the features trim the chrome the popup does have.
-    const features = 'popup=yes,width=1180,height=820,menubar=no,toolbar=no,' +
-      'location=no,status=no,scrollbars=yes';
+    // The name of the deck goes in the bar at the top of the overlay.
+    if (overlayTitle) overlayTitle.textContent = titleFromFile(deck.file);
+    if (overlayFile) overlayFile.textContent = baseName(deck.file);
 
-    const popup = window.open(url, 'deck-' + deckId(deck), features);
-    if (!popup) {
-      // The browser blocked the popup. Fall back to opening it in this tab,
-      // which is still better than doing nothing at all.
-      window.location.href = url;
-      return;
-    }
+    show(overlay, true);
+    // The page underneath must not scroll while the overlay is up.
+    document.body.classList.add('overlay-open');
 
-    popup.focus();
+    // The stage has just been shown, so it can be measured now.
+    measuredStageWidth = 0;
+  }
+
+  // Closes the overlay and puts the page back the way it was.
+  function closeOverlay() {
+    if (!overlay || overlay.hidden) return;
+
+    // Presentation mode is a state of the whole page, so it has to be
+    // left before the overlay goes.
+    exitPresentation();
+
+    show(overlay, false);
+    document.body.classList.remove('overlay-open');
+    measuredStageWidth = 0;
   }
 
   function openDeck(index) {
@@ -617,6 +659,10 @@
     slideTotal = 0;
     clearError();
     markActiveTab();
+
+    // The overlay has to be up before the deck is loaded, because the stage
+    // can only be measured once it is on screen.
+    openOverlay(activeDeck);
 
     const type = activeType();
 
@@ -1033,6 +1079,18 @@
     });
   }
 
+  if (btnOverlayClose) {
+    btnOverlayClose.addEventListener('click', closeOverlay);
+  }
+
+  // Clicking the backdrop — the dimmed area around the panel — closes the
+  // overlay, the same way clicking outside a dialog does.
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeOverlay();
+    });
+  }
+
   // Clicking the stage in presentation mode advances the slide.
   if (canvasWrap) {
     canvasWrap.addEventListener('click', function (e) {
@@ -1044,8 +1102,10 @@
   }
 
   document.addEventListener('keydown', function (e) {
-    // Only act when the viewer is on screen.
-    if (!slidesSection.classList.contains('active')) return;
+    // The viewer is on screen when the overlay is up, and also when the
+    // slides section itself is open.
+    const overlayOpen = overlay && !overlay.hidden;
+    if (!overlayOpen && !slidesSection.classList.contains('active')) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
 
     const tag = (e.target.tagName || '').toLowerCase();
@@ -1091,9 +1151,15 @@
         presenting ? exitPresentation() : enterPresentation();
         break;
       case 'Escape':
+        // Esc leaves presentation mode first; a second Esc closes the
+        // overlay. That is the order the reader expects — the overlay is
+        // the bigger thing that is in the way.
         if (presenting) {
           e.preventDefault();
           exitPresentation();
+        } else if (overlayOpen) {
+          e.preventDefault();
+          closeOverlay();
         }
         break;
       default:
@@ -1173,15 +1239,14 @@
     show(toolbar, true);
     renderDeckTabs();
 
-    // A popup window opens the page with #deck=<id>. Open that deck and
-    // show the slides section; otherwise start on the first one.
+    // A deck named in the URL is opened straight away, so a link to a
+    // particular deck works. Otherwise nothing is opened: the tree is
+    // waiting for a file to be picked, and the overlay would otherwise
+    // cover the page before the reader has chosen anything.
     const wanted = deckFromHash();
     if (wanted >= 0) {
       showLesson('slides');
       openDeck(wanted);
-      return;
     }
-
-    openDeck(0);
   });
 })();

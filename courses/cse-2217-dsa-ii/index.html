@@ -186,9 +186,9 @@
             <div>
               <h2>Slide Decks &amp; Documents</h2>
               <p class="viewer-sub">
-                The <code>slides/</code> folder, as a file tree. Pick a deck and it opens in
-                a popup window with just the slide and its tools — everything is rendered in
-                the browser, nothing is uploaded anywhere.
+                The <code>slides/</code> folder, as a file tree. Pick a deck and it opens
+                over this page with just the slide and its tools — everything is rendered
+                in the browser, nothing is uploaded anywhere.
               </p>
             </div>
             <button type="button" class="btn btn-outline btn-sm" id="viewer-back-to-notes">
@@ -201,6 +201,24 @@
                slides/manifest.js -->
           <div class="deck-picker" id="deck-picker" aria-label="Slide deck files">
           </div>
+
+          <!-- The deck overlay.
+               The viewer lives in this panel, which is hidden until a file in
+               the tree is picked. It then covers the page, so the slide is
+               shown inside the page rather than in a second browser window. -->
+          <div class="deck-overlay" id="deck-overlay" hidden>
+            <div class="deck-overlay-panel" role="dialog" aria-modal="true" aria-label="Slide viewer">
+
+              <header class="deck-overlay-bar">
+                <div class="deck-overlay-info">
+                  <span class="deck-overlay-title" id="deck-overlay-title">Slide viewer</span>
+                  <span class="deck-overlay-file" id="deck-overlay-file"></span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="deck-overlay-close" aria-label="Close the slide viewer">
+                  <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                  Close
+                </button>
+              </header>
 
           <!-- Toolbar -->
           <div class="viewer-toolbar" id="viewer-toolbar" hidden>
@@ -281,6 +299,9 @@
             <kbd>T</kbd> thumbnails ·
             <kbd>Esc</kbd> exit presentation
           </p>
+
+            </div>
+          </div>
         </section>
 
         <!-- ============ LESSON 1 ============ -->

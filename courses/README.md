@@ -250,15 +250,15 @@ keeps working when the page is opened straight from the filesystem.
 ## Slide decks and documents
 
 `courses/cse-2217-dsa-ii/` shows how to publish `.pptx` and `.pdf` material
-that opens in a popup window, with slide navigation, zoom and a presentation
-mode. The layout is:
+that opens over the page with slide navigation, zoom and a presentation mode.
+The layout is:
 
 ```
 courses/cse-2217-dsa-ii/
   index.html
   styles.css
   scripts.js
-  viewer.html              # the standalone viewer — opens in a popup
+  viewer.html              # the standalone viewer — one deck on its own page
   viewer.js
   viewer.css
   lib/                     # vendored renderers, loaded with script tags
@@ -326,31 +326,38 @@ slides/                                    19 files
   tree uses the `tree` / `treeitem` / `group` roles, so it is usable with a
   keyboard and a screen reader.
 
-### Opening a deck in a popup
+### Opening a deck
 
-Clicking a file opens the deck in a **popup window** rather than replacing the
-current page, so the notes and the tree stay where they are. The popup is a
-standalone viewer page with a `?deck=<id>` query:
+Clicking a file opens the deck **over the page**, in an overlay that covers
+the window. The overlay holds the slide and the toolbar (navigation, zoom,
+thumbnails, presentation mode) and nothing else — no site header, no lesson
+sidebar, no lesson text. The page underneath stays where it is, so the tree is
+still there when the overlay is closed.
 
-```
-courses/cse-2217-dsa-ii/viewer.html?deck=02-algorithm-analysis-asymptotic-notation
-```
+The overlay is part of the page rather than a second browser window, which
+matters: a browser popup always keeps an address bar and a title bar, so it
+could never show only the slide and its tools, and Chrome promotes a popup
+that is larger than the screen to a full browser window.
 
-`<id>` is the file name without its extension.
-
-`viewer.html` is a page of its own. It shows the slide, the toolbar
-(navigation, zoom, thumbnails, presentation mode) and nothing else — no site
-header, no lesson sidebar, no lesson text — so the popup is only the deck and
-the tools that go with it. It has its own `viewer.js` and `viewer.css`; the
-component styles come from `styles.css`, which both pages load.
-
-If the browser blocks the popup, the page falls back to opening the viewer in
-the current tab instead of doing nothing.
+`Esc` leaves presentation mode first and closes the overlay on a second press.
+The Close button and a click on the dimmed backdrop do the same thing.
 
 ### Deep-linking a deck
 
-Because the deck is identified by a plain query parameter, a deck can be
-linked to directly:
+A deck can be linked to directly, by naming it in the fragment of the course
+page:
+
+```html
+<a href="courses/cse-2217-dsa-ii/#deck=13-graph-searching">
+  Graph searching slides
+</a>
+```
+
+`<id>` is the file name without its extension. The link opens the slides
+section with that deck already showing in the overlay.
+
+There is also a standalone page that shows one deck and nothing else, for a
+link that should not bring the course page with it:
 
 ```html
 <a href="courses/cse-2217-dsa-ii/viewer.html?deck=13-graph-searching">
@@ -358,10 +365,10 @@ linked to directly:
 </a>
 ```
 
-Over `file://` the decks are not reachable at all, so this link only works on
-the hosted site.
+`viewer.html` has its own `viewer.js` and `viewer.css`; the component styles
+come from `styles.css`, which both pages load.
 
-Over `file://` the decks are not reachable at all, so this link only works on
+Over `file://` the decks are not reachable at all, so these links only work on
 the hosted site.
 
 ### Adding a deck
@@ -422,7 +429,7 @@ unattended.
 | `0` | Reset zoom |
 | `T` | Toggle the thumbnail strip |
 | `F` | Presentation mode |
-| `Esc` | Leave presentation mode |
+| `Esc` | Leave presentation mode, then close the overlay |
 
 Presentation mode hides the page chrome, fills the window with the slide, and
 dims the toolbar until the pointer is over it.

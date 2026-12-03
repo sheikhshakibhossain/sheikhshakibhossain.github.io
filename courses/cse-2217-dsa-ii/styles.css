@@ -1065,6 +1065,179 @@ body {
 }
 
 /* ============================================================
+   Deck overlay — the slide viewer on top of the page
+   ============================================================ */
+
+/* The overlay covers the whole window, so a deck is shown inside the page
+   rather than in a second browser window. It is a fixed layer above
+   everything, which is why it does not care where the tree was scrolled
+   to or which lesson was open underneath. */
+.deck-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.deck-overlay[hidden] {
+  display: none;
+}
+
+/* While the overlay is up the page underneath must not scroll. The body
+   already scrolls the window, so locking the overflow is enough. */
+body.overlay-open {
+  overflow: hidden;
+}
+
+.deck-overlay-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1400px;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--card);
+  box-shadow: var(--shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.35));
+}
+
+/* The bar with the deck name and the close button. */
+.deck-overlay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex: none;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+
+.deck-overlay-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.deck-overlay-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deck-overlay-file {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 560px) {
+  .deck-overlay-file {
+    display: none;
+  }
+}
+
+/* Inside the overlay the viewer fills the panel instead of the lesson
+   column, so the toolbar is a plain row and the stage takes the rest. */
+.deck-overlay .viewer-toolbar {
+  position: static;
+  flex: none;
+  margin: 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
+  box-shadow: none;
+}
+
+@media (max-width: 620px) {
+  .deck-overlay .viewer-toolbar {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+  }
+
+  .deck-overlay .viewer-hint {
+    display: none;
+  }
+}
+
+.deck-overlay .viewer-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+}
+
+.deck-overlay .viewer-thumbnails {
+  flex: 0 0 168px;
+  height: 100%;
+  border-right: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.deck-overlay .viewer-canvas-wrap {
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.deck-overlay .viewer-hint {
+  flex: none;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  font-size: 0.72rem;
+}
+
+/* Presentation mode inside the overlay. The overlay already fills the
+   window, so only the panel's own chrome has to go. */
+body.presenting .deck-overlay {
+  padding: 0;
+  background: #000;
+}
+
+body.presenting .deck-overlay-panel {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+body.presenting .deck-overlay-bar,
+body.presenting .deck-overlay .viewer-hint {
+  display: none !important;
+}
+
+body.presenting .deck-overlay .viewer-stage {
+  height: 100vh;
+  min-height: 100vh;
+}
+
+body.presenting .deck-overlay .viewer-canvas-wrap {
+  background: #000;
+  padding: 1.5rem;
+}
+
+body.presenting .deck-overlay .viewer-thumbnails {
+  display: none !important;
+}
+
+/* ============================================================
    Presentation mode
    ============================================================ */
 body.presenting {
