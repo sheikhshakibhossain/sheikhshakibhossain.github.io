@@ -592,7 +592,10 @@
   function openDeckInPopup(deck, index) {
     const url = 'viewer.html?' + DECK_PARAM + encodeURIComponent(deckId(deck));
 
-    const features = 'width=1180,height=820,menubar=no,toolbar=no,' +
+    // The popup=yes feature is what makes this a popup window rather than a
+    // full browser window with a tab strip and an address bar. The rest of
+    // the features trim the chrome the popup does have.
+    const features = 'popup=yes,width=1180,height=820,menubar=no,toolbar=no,' +
       'location=no,status=no,scrollbars=yes';
 
     const popup = window.open(url, 'deck-' + deckId(deck), features);
