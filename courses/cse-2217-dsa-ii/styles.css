@@ -236,6 +236,15 @@ body {
   top: 1.5rem;
 }
 
+/* Below 900px the shell is a single column, so the sidebar sits above the
+   content instead of beside it. A sticky sidebar would then hover over the
+   lesson body while the page scrolls. */
+@media (max-width: 899px) {
+  .lesson-sidebar {
+    position: static;
+  }
+}
+
 .sidebar-header {
   display: flex;
   align-items: center;
@@ -549,111 +558,172 @@ body {
 }
 
 /* --- Deck picker ---
-   The picker is a stack of groups, one per lesson, each holding a row of
-   deck buttons. */
+   The picker is a file tree: the slides/ folder at the root, one folder per
+   lesson inside it, and the decks as files in those folders. */
 .deck-picker {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
   margin-bottom: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius, 8px);
+  background: var(--card);
+  overflow: hidden;
 }
 
-.deck-group {
-  display: flex;
-  flex-direction: column;
+/* The tree rows are laid out with a grid so that every level lines up: the
+   icon, the name and the type badge all sit in the same columns. */
+.tree-root-label,
+.tree-folder-head {
+  display: grid;
+  grid-template-columns: 1rem 1.1rem minmax(0, 1fr) auto;
+  align-items: center;
   gap: 0.4rem;
 }
 
-.deck-group-title {
-  display: flex;
+/* A file row has no chevron and no icon of its own — it hangs off the
+   folder's guide line — so it only needs the name and the type badge. */
+.tree-file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted-foreground);
+  gap: 0.4rem;
 }
 
-.deck-group-number {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.35rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
+/* The root is a block: the label row sits on top and the branch below it,
+   so the branch is not a grid cell of the root row. */
+.tree-root {
+  display: block;
+}
+
+.tree-root-label {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--border);
   background: var(--secondary);
-  color: var(--muted-foreground);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tree-count {
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  font-weight: 500;
-  text-transform: none;
+  font-weight: 400;
+  color: var(--muted-foreground);
 }
 
-.deck-group-name {
-  color: var(--foreground);
+/* The vertical line that connects the children of a folder to it. */
+.tree-branch {
+  position: relative;
+  padding-left: 0.85rem;
+  margin-left: 1.35rem;
+  border-left: 1px solid var(--border);
 }
 
-.deck-group-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+.tree-folder {
+  position: relative;
 }
 
-.deck-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  padding: 0.4rem 0.75rem;
-  border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: var(--card);
-  color: var(--foreground);
+.tree-folder-head {
+  padding: 0.35rem 0.7rem 0.35rem 0.5rem;
   cursor: pointer;
-  transition: all 0.15s ease-in-out;
-  /* The label wraps rather than pushing the tab past the edge of the screen —
-     some deck titles are long, and a fixed one-line tab would overflow on a
-     narrow phone. */
-  white-space: normal;
-  text-align: left;
-  max-width: 100%;
+  border-radius: 4px;
+  transition: background 0.15s ease-in-out;
 }
 
-.deck-tab:hover {
+.tree-folder-head:hover {
   background: var(--accent);
 }
 
-.deck-tab:focus-visible {
+.tree-folder-head:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--ring);
 }
 
-.deck-tab.active {
+.tree-folder-head .tree-label {
+  font-weight: 500;
+  font-size: 0.82rem;
+}
+
+.tree-folder-body {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0.85rem;
+  margin-left: 0.55rem;
+  border-left: 1px solid var(--border);
+}
+
+/* A collapsed folder hides its files. */
+.tree-folder[aria-expanded="false"] .tree-folder-body {
+  display: none;
+}
+
+.tree-file {
+  width: 100%;
+  padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+  border: none;
+  background: none;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease-in-out;
+  border-radius: 4px;
+}
+
+.tree-file:hover {
+  background: var(--accent);
+}
+
+.tree-file:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 3px var(--ring);
+}
+
+.tree-file.active {
   background: var(--primary);
-  border-color: var(--primary);
   color: var(--primary-foreground);
 }
 
-.deck-tab .deck-type {
+.tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-icon {
+  font-size: 0.85rem;
+  line-height: 1;
+  text-align: center;
+}
+
+/* The chevron points down when the folder is open and right when it is
+   closed. */
+.tree-chevron {
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 5px solid var(--muted-foreground);
+  transition: transform 0.15s ease-in-out;
+  transform-origin: 25% 50%;
+}
+
+.tree-folder[aria-expanded="true"] > .tree-folder-head .tree-chevron {
+  transform: rotate(90deg);
+}
+
+.tree-type {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 0.05rem 0.3rem;
-  border-radius: 3px;
-  background: var(--secondary);
+  font-size: 0.65rem;
+  letter-spacing: 0.04em;
   color: var(--muted-foreground);
-  /* The badge keeps its own line when the label wraps, so it is never
-     squashed against the text. */
   flex: none;
 }
 
-.deck-tab.active .deck-type {
-  background: rgba(255, 255, 255, 0.18);
+.tree-file.active .tree-type {
   color: inherit;
+  opacity: 0.85;
 }
 
 /* --- Toolbar --- */

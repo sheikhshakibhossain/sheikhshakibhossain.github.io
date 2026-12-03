@@ -250,7 +250,7 @@ keeps working when the page is opened straight from the filesystem.
 ## Slide decks and documents
 
 `courses/cse-2217-dsa-ii/` shows how to publish `.pptx` and `.pdf` material
-that opens in the same tab, with slide navigation, zoom and a presentation
+that opens in a popup window, with slide navigation, zoom and a presentation
 mode. The layout is:
 
 ```
@@ -290,11 +290,73 @@ Asymptotic Notation**.
 
 The lesson number is what the viewer groups the decks by, so a new deck only
 needs the right prefix to land in the right place. Files without a numeric
-prefix still work — they are collected at the end, under an "Other material"
-heading.
+prefix still work — they are collected at the end, after the numbered ones.
 
 Within a lesson, the slide decks come before the reference documents, so the
 lecture material is what opens first.
+
+### The file tree
+
+The **Slide Decks** section shows the `slides/` folder as a file tree, the way
+a code editor would show it:
+
+```
+slides/                                    19 files
+  02-algorithm-analysis/
+    02-algorithm-analysis-asymptotic-notation.pptx   PPTX
+    02-algorithm-analysis-intro-to-asymptotics.pptx   PPTX
+  03-divide-and-conquer/
+    03-divide-and-conquer-max-min.pptx               PPTX
+    ...
+  05-knapsack-fractional-and-0-1.pdf                 PDF
+```
+
+- The root row is the folder itself, with a file count.
+- A lesson with **several** decks becomes a folder. Its name is the longest
+  prefix shared by its files, so `02-algorithm-analysis-*.pptx` all land in
+  `02-algorithm-analysis/`. The folder names are derived from the files, not
+  from the lesson titles — rename the files and the folders follow.
+- A lesson with **one** deck has no folder; the file simply sits in the root,
+  next to the other single-deck lessons.
+- Clicking a folder head folds it away; clicking a file opens the deck.
+- The root row and the folders are `<button>`s with `aria-expanded`, and the
+  tree uses the `tree` / `treeitem` / `group` roles, so it is usable with a
+  keyboard and a screen reader.
+
+### Opening a deck in a popup
+
+Clicking a file opens the deck in a **popup window** rather than replacing the
+current page, so the notes and the tree stay where they are. The popup is the
+course page itself with a `?deck=<id>` query and the `#slides` fragment:
+
+```
+courses/cse-2217-dsa-ii/index.html?deck=02-algorithm-analysis-asymptotic-notation#slides
+```
+
+`<id>` is the file name without its extension. The popup then opens the
+**Slide Decks** section directly on that deck instead of the first one, and
+the tree highlights it as active.
+
+The query string survives navigation inside the page — `showLesson()` rewrites
+only the fragment and keeps `window.location.search` — so the popup keeps
+pointing at the same deck when the reader switches lessons.
+
+If the browser blocks the popup, the page falls back to opening the deck in
+the current tab instead of doing nothing.
+
+### Deep-linking a deck
+
+Because the deck is identified by a plain query parameter, a deck can be
+linked to directly:
+
+```html
+<a href="courses/cse-2217-dsa-ii/index.html?deck=13-graph-searching#slides">
+  Graph searching slides
+</a>
+```
+
+Over `file://` the decks are not reachable at all, so this link only works on
+the hosted site.
 
 ### Adding a deck
 
@@ -304,7 +366,7 @@ Drop the `.pptx` or `.pdf` into `slides/` and rebuild the manifest:
 ./courses/refresh-slides.sh
 ```
 
-The deck buttons, the counter and the thumbnails all follow from the folder
+The tree, the counter and the thumbnails all follow from the folder
 contents. `type` is taken from the file extension (`pptx` or `pdf`); the
 title and the lesson grouping are derived from the filename.
 
@@ -340,7 +402,7 @@ The `.pptx` and `.pdf` files themselves cannot be read over `file://` at all.
 That is a browser rule, not something the page can work around — there is no
 way to get the bytes of a local file into a page opened from disk (`fetch()`
 and `XMLHttpRequest` are blocked, and a `<script src>` only loads scripts).
-So the viewer detects `file://`, hides the deck list, and says plainly that the
+So the viewer detects `file://`, hides the file tree, and says plainly that the
 decks are on the hosted site. Served over `http://` (which is how GitHub
 Pages publishes it) everything is read normally and the bundled decks work
 unattended.

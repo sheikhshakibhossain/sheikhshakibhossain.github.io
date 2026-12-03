@@ -39,6 +39,25 @@
   /* ----------------------------------------------------------------------
      Lessons
      ---------------------------------------------------------------------- */
+
+  // A deck can be named in the URL as ?deck=<id> or #deck=<id>, where the id
+  // is the file name without its extension, e.g. 08-minimum-spanning-trees.
+  // A popup window uses it to open straight onto one deck.
+  const DECK_PARAM = 'deck=';
+
+  // Reads the deck name out of the query string or the fragment.
+  function deckParam() {
+    const search = window.location.search || '';
+    if (search.indexOf(DECK_PARAM) !== -1) {
+      return search.split(DECK_PARAM)[1].split('&')[0];
+    }
+    const hash = window.location.hash || '';
+    if (hash.indexOf(DECK_PARAM) !== -1) {
+      return hash.split(DECK_PARAM)[1].split('&')[0];
+    }
+    return '';
+  }
+
   const lessonList = document.getElementById('lesson-list');
   const content = document.getElementById('lesson-content');
   const progressBar = document.getElementById('progress-bar');
@@ -75,7 +94,12 @@
     }
 
     if (matched) {
-      history.replaceState(null, '', '#' + id);
+      // The deck a popup window opened on is named in the query string, so
+      // the query is kept as it is and only the fragment is replaced.
+      // Otherwise the deep link is lost and the popup cannot be reloaded
+      // or shared.
+      history.replaceState(null, '', window.location.pathname +
+        window.location.search + '#' + id);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -303,9 +327,8 @@
     });
   }
 
-  // The lesson names the deck groups are headed with. They are read from the
-  // sidebar so the groups always match the course outline, and a lesson that
-  // is not in the sidebar falls back to its number.
+  // The lesson names, read from the sidebar so they always match the course
+  // outline. A lesson that is not in the sidebar falls back to its number.
   function lessonName(number) {
     if (!number) return 'Other material';
     const button = lessonList
@@ -318,79 +341,211 @@
     return 'Lesson ' + number;
   }
 
+  // The folder name for a lesson. It is taken from the files themselves
+  // rather than the lesson title, so the tree reads exactly like the
+  // directory on disk — a deck named "09-shortest-path-problems.pptx" sits
+  // in a "09-shortest-path" folder, not one named after the lesson.
+  //
+  // The shared prefix of the file names is trimmed at the last dash, so
+  // "02-algorithm-analysis-asymptotic-notation" and
+  // "02-algorithm-analysis-intro-to-asymptotics" share the folder
+  // "02-algorithm-analysis" rather than the whole string.
+  //
+  // A lesson with a single deck gets no folder at all — the file stands
+  // on its own, the way it would in a real directory.
+  function folderName(files) {
+    if (files.length < 2) return '';
+
+    const stems = files.map(function (file) {
+      return file.replace(/\.[^.]+$/, '');
+    });
+
+    let prefix = stems[0];
+    for (let i = 1; i < stems.length; i++) {
+      let j = 0;
+      while (j < prefix.length && j < stems[i].length && prefix[j] === stems[i][j]) j++;
+      prefix = prefix.slice(0, j);
+    }
+
+    // Cut the prefix back to the last dash so it ends on a whole word.
+    const cut = prefix.lastIndexOf('-');
+    if (cut > 0) prefix = prefix.slice(0, cut);
+
+    return prefix;
+  }
+
+  // Builds one row of the tree.
+  function treeRow(className, role) {
+    const row = document.createElement('div');
+    row.className = className;
+    if (role) row.setAttribute('role', role);
+    return row;
+  }
+
+  // The chevron that marks a folder as expandable.
+  function treeChevron() {
+    const chevron = document.createElement('span');
+    chevron.className = 'tree-chevron';
+    chevron.setAttribute('aria-hidden', 'true');
+    return chevron;
+  }
+
+  // The file/folder icon.
+  function treeIcon(kind) {
+    const icon = document.createElement('span');
+    icon.className = 'tree-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = kind === 'folder' ? '📁' : '📄';
+    return icon;
+  }
+
   function renderDeckTabs() {
     if (!deckPicker) return;
     deckPicker.innerHTML = '';
 
-    // The decks are grouped by the lesson they belong to. The grouping is
-    // built from the flat list, so the index of a deck in `decks` stays the
-    // index the click handler passes to openDeck().
-    let currentLesson;
-    let group = null;
+    // The decks are shown as a directory tree: the slides/ folder at the
+    // root, one folder per lesson inside it, and the decks as files in
+    // those folders.
+    //
+    // The decks are grouped first and rendered second, because the folder
+    // name comes from the file names in that group and so needs all of
+    // them. The order of the groups and of the files inside them follows
+    // the flat deck list, so the index of a deck in `decks` stays the index
+    // the click handler passes to openDeck().
+    const groups = [];
+    let current = null;
 
     decks.forEach(function (deck, i) {
       const lesson = deck.lesson === undefined ? null : deck.lesson;
+      if (!current || current.lesson !== lesson) {
+        current = { lesson: lesson, decks: [] };
+        groups.push(current);
+      }
+      current.decks.push({ deck: deck, index: i });
+    });
 
-      if (!group || lesson !== currentLesson) {
-        currentLesson = lesson;
+    const root = treeRow('tree-root');
+    root.setAttribute('role', 'tree');
+    root.setAttribute('aria-label', 'Slide deck files');
 
-        group = document.createElement('div');
-        group.className = 'deck-group';
+    // The label row and the branch are separate blocks, so the branch sits
+    // below the root rather than beside it.
+    const rootLabel = treeRow('tree-root-label');
+    rootLabel.setAttribute('role', 'presentation');
+    rootLabel.appendChild(treeIcon('folder'));
 
-        const heading = document.createElement('div');
-        heading.className = 'deck-group-title';
+    const rootName = document.createElement('span');
+    rootName.className = 'tree-label';
+    rootName.textContent = 'slides/';
+    rootLabel.appendChild(rootName);
 
-        const number = document.createElement('span');
-        number.className = 'deck-group-number';
-        number.textContent = lesson ? String(lesson) : '–';
-        heading.appendChild(number);
+    const count = document.createElement('span');
+    count.className = 'tree-count';
+    count.textContent = decks.length + (decks.length === 1 ? ' file' : ' files');
+    rootLabel.appendChild(count);
 
-        const name = document.createElement('span');
-        name.className = 'deck-group-name';
-        name.textContent = lessonName(lesson);
-        heading.appendChild(name);
+    root.appendChild(rootLabel);
 
-        group.appendChild(heading);
+    deckPicker.appendChild(root);
 
-        const row = document.createElement('div');
-        row.className = 'deck-group-tabs';
-        group.appendChild(row);
+    const branch = treeRow('tree-branch');
+    branch.setAttribute('role', 'group');
+    root.appendChild(branch);
 
-        deckPicker.appendChild(group);
+    groups.forEach(function (group) {
+      const names = group.decks.map(function (entry) {
+        return baseName(entry.deck.file);
+      });
+      const name = folderName(names);
+
+      // A lesson with a single deck has no folder to sit in — the file
+      // stands on its own, the way it would in a real directory.
+      if (!name) {
+        group.decks.forEach(function (entry) {
+          branch.appendChild(treeFileRow(entry.deck, entry.index));
+        });
+        return;
       }
 
-      const row = group.querySelector('.deck-group-tabs');
+      const folder = treeRow('tree-folder');
+      folder.setAttribute('role', 'treeitem');
+      folder.setAttribute('aria-expanded', 'true');
 
-      const tab = document.createElement('button');
-      tab.type = 'button';
-      tab.className = 'deck-tab' + (i === deckIndex ? ' active' : '');
-      tab.setAttribute('role', 'tab');
-      tab.setAttribute('aria-selected', i === deckIndex ? 'true' : 'false');
-      tab.title = deck.file;
-      // The index into the flat deck list, used by openDeck().
-      tab.setAttribute('data-deck-index', String(i));
+      const head = treeRow('tree-row tree-folder-head');
+      head.setAttribute('role', 'presentation');
+      head.appendChild(treeChevron());
+      head.appendChild(treeIcon('folder'));
 
       const label = document.createElement('span');
-      label.textContent = deck.title || titleFromFile(deck.file);
-      tab.appendChild(label);
+      label.className = 'tree-label';
+      label.textContent = name + '/';
+      head.appendChild(label);
 
-      const type = document.createElement('span');
-      type.className = 'deck-type';
-      type.textContent = deck.type || fileExtension(deck.file);
-      tab.appendChild(type);
+      folder.appendChild(head);
 
-      tab.addEventListener('click', function () {
-        openDeck(i);
+      // Clicking the folder head folds it. The folder is captured in a
+      // local of its own — the shared `folder` variable is reassigned for
+      // every lesson, so closing over it would make every head toggle the
+      // last folder in the tree.
+      head.addEventListener('click', function () {
+        toggleFolder(folder);
       });
 
-      row.appendChild(tab);
+      const body = treeRow('tree-folder-body');
+      body.setAttribute('role', 'group');
+      folder.appendChild(body);
+
+      group.decks.forEach(function (entry) {
+        body.appendChild(treeFileRow(entry.deck, entry.index));
+      });
+
+      branch.appendChild(folder);
     });
+  }
+
+  // One file row in the tree.
+  function treeFileRow(deck, index) {
+    const file = document.createElement('button');
+    file.type = 'button';
+    file.className = 'tree-file' + (index === deckIndex ? ' active' : '');
+    file.setAttribute('role', 'treeitem');
+    file.setAttribute('aria-selected', index === deckIndex ? 'true' : 'false');
+    file.title = deck.file;
+    // The index into the flat deck list, used by openDeck().
+    file.setAttribute('data-deck-index', String(index));
+
+    const label = document.createElement('span');
+    label.className = 'tree-label';
+    label.textContent = baseName(deck.file);
+    file.appendChild(label);
+
+    const type = document.createElement('span');
+    type.className = 'tree-type';
+    type.textContent = (deck.type || fileExtension(deck.file)).toUpperCase();
+    file.appendChild(type);
+
+    // Clicking a file opens it in its own window. The popup is the same
+    // page with a #deck=... hash, so it renders the deck with the same
+    // viewer — the browser's own file viewer cannot show a .pptx at all.
+    file.addEventListener('click', function (event) {
+      event.preventDefault();
+      openDeckInPopup(deck, index);
+    });
+
+    return file;
+  }
+
+  // Folds a folder closed or open. The click target is the chevron, so the
+  // folder name itself stays a plain label.
+  function toggleFolder(folder) {
+    const open = folder.getAttribute('aria-expanded') === 'true';
+    folder.setAttribute('aria-expanded', open ? 'false' : 'true');
   }
 
   function markActiveTab() {
     if (!deckPicker) return;
     Array.prototype.forEach.call(
-      deckPicker.querySelectorAll('.deck-tab'),
+      deckPicker.querySelectorAll('.tree-file'),
       function (tab) {
         const index = parseInt(tab.getAttribute('data-deck-index'), 10);
         const active = index === deckIndex;
@@ -401,6 +556,45 @@
   }
 
   /* ---------------- deck loading ---------------- */
+
+  // The deck a popup window should open on. It is named in the URL as
+  // ?deck=<id> or #deck=<id> — see DECK_PARAM above.
+  function deckId(deck) {
+    return baseName(deck.file).replace(/\.[^.]+$/, '');
+  }
+
+  function deckFromHash() {
+    const wanted = decodeURIComponent(deckParam());
+    if (!wanted) return -1;
+    for (let i = 0; i < decks.length; i++) {
+      if (deckId(decks[i]) === wanted) return i;
+    }
+    return -1;
+  }
+
+  // Opens a deck in its own window. The window is the course page with a
+  // ?deck=... parameter, so the popup uses the same viewer as the page and
+  // can show a .pptx, which the browser's own file viewer cannot.
+  function openDeckInPopup(deck, index) {
+    const url = window.location.pathname + '?' + DECK_PARAM +
+      encodeURIComponent(deckId(deck)) + '#slides';
+
+    const features = 'width=1180,height=820,menubar=no,toolbar=no,' +
+      'location=no,status=no,scrollbars=yes';
+
+    const popup = window.open(url, 'deck-' + deckId(deck), features);
+    if (!popup) {
+      // The browser blocked the popup. Fall back to opening it in this tab,
+      // which is still better than doing nothing at all.
+      window.location.search = '?' + DECK_PARAM +
+        encodeURIComponent(deckId(deck));
+      showLesson('slides');
+      openDeck(index);
+      return;
+    }
+
+    popup.focus();
+  }
 
   function openDeck(index) {
     if (!decks.length) return;
@@ -966,6 +1160,16 @@
 
     show(toolbar, true);
     renderDeckTabs();
+
+    // A popup window opens the page with #deck=<id>. Open that deck and
+    // show the slides section; otherwise start on the first one.
+    const wanted = deckFromHash();
+    if (wanted >= 0) {
+      showLesson('slides');
+      openDeck(wanted);
+      return;
+    }
+
     openDeck(0);
   });
 })();
