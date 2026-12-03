@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Title | Sheikh Shakib Hossain</title>
+  <meta name="description" content="Course description goes here.">
+  <meta name="author" content="Sheikh Shakib Hossain">
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+
+  <script>
+    // Early theme script to prevent FOUC (Flash of Unstyled Content)
+    (function () {
+      const savedTheme = localStorage.getItem('theme-mode');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-left">
+        <div class="badge-group">
+          <span class="badge">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+            <span id="course-badge">Course Title</span>
+          </span>
+          <span class="badge badge-outline" id="course-level">Beginner</span>
+        </div>
+        <h1 class="site-title" id="course-title">Course Title</h1>
+        <p class="site-description" id="course-summary">
+          One or two sentences describing what this course covers and who it is for.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="../" class="btn btn-outline" title="Back to Courses">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Courses
+        </a>
+        <a href="../../" class="btn btn-outline" title="Back to Portfolio">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          Portfolio
+        </a>
+        <button id="theme-toggle-btn" class="btn btn-outline btn-icon-only" aria-label="Toggle theme" title="Toggle theme">
+          <svg id="theme-icon-light" class="icon icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg id="theme-icon-dark" class="icon icon-md" style="display:none;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Course layout: sidebar + lesson content -->
+    <div class="course-shell">
+      <!-- Lesson navigation -->
+      <aside class="lesson-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Lessons</span>
+          <span class="badge badge-sm" id="lesson-count">0</span>
+        </div>
+
+        <nav class="lesson-list" id="lesson-list" aria-label="Course lessons">
+          <!--
+            Add each lesson as a button. The "data-lesson" value must match
+            the id of the matching <section> in the content area.
+
+            <button type="button" class="lesson-item" data-lesson="lesson-1">
+              <span class="lesson-number">1</span>
+              <span class="lesson-name">Introduction</span>
+            </button>
+          -->
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span id="progress-text">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Lesson content -->
+      <main class="lesson-content" id="lesson-content">
+        <!--
+          Add one <section> per lesson. Give it an id matching the
+          data-lesson value of the sidebar button.
+
+          <section class="lesson-section" id="lesson-1">
+            <h2>Introduction</h2>
+            <p>Lesson content goes here.</p>
+          </section>
+        -->
+        <div class="lesson-placeholder">
+          <svg class="icon placeholder-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+          <h2>No lessons yet</h2>
+          <p>Add lesson sections to <code>index.html</code> and matching buttons to the sidebar.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
