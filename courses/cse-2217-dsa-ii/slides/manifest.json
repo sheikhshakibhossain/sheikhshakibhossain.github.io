@@ -1,0 +1,137 @@
+{
+  "decks": [
+    {
+      "id": "02-algorithm-analysis-asymptotic-notation",
+      "title": "Algorithm Analysis Asymptotic Notation",
+      "type": "pptx",
+      "file": "slides/02-algorithm-analysis-asymptotic-notation.pptx",
+      "lesson": 2
+    },
+    {
+      "id": "02-algorithm-analysis-intro-to-asymptotics",
+      "title": "Algorithm Analysis Intro To Asymptotics",
+      "type": "pptx",
+      "file": "slides/02-algorithm-analysis-intro-to-asymptotics.pptx",
+      "lesson": 2
+    },
+    {
+      "id": "02-algorithm-analysis-recurrence-relations",
+      "title": "Algorithm Analysis Recurrence Relations",
+      "type": "pptx",
+      "file": "slides/02-algorithm-analysis-recurrence-relations.pptx",
+      "lesson": 2
+    },
+    {
+      "id": "03-divide-and-conquer-max-min",
+      "title": "Divide And Conquer Max Min",
+      "type": "pptx",
+      "file": "slides/03-divide-and-conquer-max-min.pptx",
+      "lesson": 3
+    },
+    {
+      "id": "03-divide-and-conquer-merge-sort-and-quick-sort",
+      "title": "Divide And Conquer Merge Sort And Quick Sort",
+      "type": "pptx",
+      "file": "slides/03-divide-and-conquer-merge-sort-and-quick-sort.pptx",
+      "lesson": 3
+    },
+    {
+      "id": "03-divide-and-conquer-max-subarray-and-quick-sort",
+      "title": "Divide And Conquer Max Subarray And Quick Sort",
+      "type": "pdf",
+      "file": "slides/03-divide-and-conquer-max-subarray-and-quick-sort.pdf",
+      "lesson": 3
+    },
+    {
+      "id": "04-greedy-huffman-coding",
+      "title": "Greedy Huffman Coding",
+      "type": "pptx",
+      "file": "slides/04-greedy-huffman-coding.pptx",
+      "lesson": 4
+    },
+    {
+      "id": "04-greedy-activity-selection",
+      "title": "Greedy Activity Selection",
+      "type": "pdf",
+      "file": "slides/04-greedy-activity-selection.pdf",
+      "lesson": 4
+    },
+    {
+      "id": "05-knapsack-fractional-and-0-1",
+      "title": "Knapsack Fractional And 0 1",
+      "type": "pdf",
+      "file": "slides/05-knapsack-fractional-and-0-1.pdf",
+      "lesson": 5
+    },
+    {
+      "id": "06-dynamic-programming-0-1-knapsack",
+      "title": "Dynamic Programming 0 1 Knapsack",
+      "type": "pptx",
+      "file": "slides/06-dynamic-programming-0-1-knapsack.pptx",
+      "lesson": 6
+    },
+    {
+      "id": "06-dynamic-programming-0-1-knapsack",
+      "title": "Dynamic Programming 0 1 Knapsack",
+      "type": "pdf",
+      "file": "slides/06-dynamic-programming-0-1-knapsack.pdf",
+      "lesson": 6
+    },
+    {
+      "id": "06-dynamic-programming-fibonacci",
+      "title": "Dynamic Programming Fibonacci",
+      "type": "pdf",
+      "file": "slides/06-dynamic-programming-fibonacci.pdf",
+      "lesson": 6
+    },
+    {
+      "id": "07-disjoint-sets",
+      "title": "Disjoint Sets",
+      "type": "pdf",
+      "file": "slides/07-disjoint-sets.pdf",
+      "lesson": 7
+    },
+    {
+      "id": "08-minimum-spanning-trees",
+      "title": "Minimum Spanning Trees",
+      "type": "pptx",
+      "file": "slides/08-minimum-spanning-trees.pptx",
+      "lesson": 8
+    },
+    {
+      "id": "09-shortest-path-problems",
+      "title": "Shortest Path Problems",
+      "type": "pptx",
+      "file": "slides/09-shortest-path-problems.pptx",
+      "lesson": 9
+    },
+    {
+      "id": "10-hash-tables",
+      "title": "Hash Tables",
+      "type": "pptx",
+      "file": "slides/10-hash-tables.pptx",
+      "lesson": 10
+    },
+    {
+      "id": "11-string-matching",
+      "title": "String Matching",
+      "type": "pdf",
+      "file": "slides/11-string-matching.pdf",
+      "lesson": 11
+    },
+    {
+      "id": "12-np-completeness",
+      "title": "NP Completeness",
+      "type": "pdf",
+      "file": "slides/12-np-completeness.pdf",
+      "lesson": 12
+    },
+    {
+      "id": "13-graph-searching",
+      "title": "Graph Searching",
+      "type": "pdf",
+      "file": "slides/13-graph-searching.pdf",
+      "lesson": 13
+    }
+  ]
+}

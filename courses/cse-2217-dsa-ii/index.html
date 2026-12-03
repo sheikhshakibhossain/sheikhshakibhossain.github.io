@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSE 2217 – Data Structure and Algorithms II | Sheikh Shakib Hossain</title>
+  <meta name="description" content="CSE 2217 – Data Structure and Algorithms II: algorithm analysis, divide and conquer, greedy, dynamic programming, disjoint sets, spanning trees, shortest paths, hashing, string matching and NP-completeness — with lecture slides and reference notes.">
+  <meta name="author" content="Sheikh Shakib Hossain">
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+
+  <script>
+    // Early theme script to prevent FOUC (Flash of Unstyled Content)
+    (function () {
+      const savedTheme = localStorage.getItem('theme-mode');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    })();
+  </script>
+
+  <script>
+    // Over file:// a directory URL shows a directory listing instead of the
+    // folder's index.html, so point the links at the file explicitly. On a
+    // web server the clean URL already resolves and is left untouched.
+    (function () {
+      if (location.protocol !== 'file:') return;
+
+      function rewriteLinks() {
+        var links = document.querySelectorAll('a[href]');
+        for (var i = 0; i < links.length; i++) {
+          var href = links[i].getAttribute('href');
+          // Relative directory paths only: no scheme, not root-absolute, no fragment.
+          if (/^(?![a-z][a-z0-9+.-]*:)(?!\/)(?!#)[^?#]*\/$/.test(href)) {
+            links[i].setAttribute('href', href + 'index.html');
+          }
+        }
+      }
+
+      // This script sits in the head, so the body may not be parsed yet.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', rewriteLinks);
+      } else {
+        rewriteLinks();
+      }
+    })();
+  </script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="header-left">
+        <div class="badge-group">
+          <span class="badge">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+            <span id="course-badge">CSE 2217 – Data Structure and Algorithms II</span>
+          </span>
+          <span class="badge badge-outline" id="course-level">Undergraduate</span>
+          <!-- <span class="badge badge-outline">Summer 2026</span> -->
+        </div>
+        <h1 class="site-title" id="course-title">CSE 2217 – Data Structure and Algorithms II</h1>
+        <p class="site-description" id="course-summary">
+          Techniques for the analysis of algorithms and the methods for designing efficient ones —
+          divide and conquer, greedy, dynamic programming, disjoint sets, spanning trees, shortest
+          paths, hashing, string matching and NP-completeness. Lecture slides and reference notes for
+          every session are included.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <a href="../" class="btn btn-outline" title="Back to Courses">
+          <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+          Courses
+        </a>
+        <a href="../../" class="btn btn-outline" title="Back to Portfolio">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          Portfolio
+        </a>
+        <a href="../../trackme/" class="btn btn-outline" title="Check my availability and book a counseling appointment">
+          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Track Me
+        </a>
+        <button id="theme-toggle-btn" class="btn btn-outline btn-icon-only" aria-label="Toggle theme" title="Toggle theme">
+          <svg id="theme-icon-light" class="icon icon-md" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+          <svg id="theme-icon-dark" class="icon icon-md" style="display:none;" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Course layout: sidebar + lesson content -->
+    <div class="course-shell">
+      <!-- Lesson navigation -->
+      <aside class="lesson-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">Modules</span>
+          <span class="badge badge-sm" id="lesson-count">0</span>
+        </div>
+
+        <nav class="lesson-list" id="lesson-list" aria-label="Course modules">
+          <button type="button" class="lesson-item" data-lesson="lesson-1">
+            <span class="lesson-number">1</span>
+            <span class="lesson-name">Course Overview</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-2">
+            <span class="lesson-number">2</span>
+            <span class="lesson-name">Algorithm Analysis</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-3">
+            <span class="lesson-number">3</span>
+            <span class="lesson-name">Divide &amp; Conquer</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-4">
+            <span class="lesson-number">4</span>
+            <span class="lesson-name">Greedy Strategy</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-5">
+            <span class="lesson-number">5</span>
+            <span class="lesson-name">Knapsack &amp; Coin Change</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-6">
+            <span class="lesson-number">6</span>
+            <span class="lesson-name">Dynamic Programming</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-7">
+            <span class="lesson-number">7</span>
+            <span class="lesson-name">Disjoint Sets</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-8">
+            <span class="lesson-number">8</span>
+            <span class="lesson-name">Minimum Spanning Trees</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-9">
+            <span class="lesson-number">9</span>
+            <span class="lesson-name">Single-Source Shortest Paths</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-10">
+            <span class="lesson-number">10</span>
+            <span class="lesson-name">Hash Tables</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-11">
+            <span class="lesson-number">11</span>
+            <span class="lesson-name">String Matching</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-12">
+            <span class="lesson-number">12</span>
+            <span class="lesson-name">NP-Completeness</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="lesson-13">
+            <span class="lesson-number">13</span>
+            <span class="lesson-name">Graph Searching</span>
+          </button>
+          <button type="button" class="lesson-item" data-lesson="slides">
+            <span class="lesson-number">▤</span>
+            <span class="lesson-name">Slide Decks</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span>Progress</span>
+              <span id="progress-text">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Lesson content -->
+      <main class="lesson-content" id="lesson-content">
+
+        <!-- ============ SLIDE VIEWER ============ -->
+        <section class="lesson-section" id="slides">
+          <div class="viewer-header">
+            <div>
+              <h2>Slide Decks &amp; Documents</h2>
+              <p class="viewer-sub">
+                Lecture decks and reference material for CSE 2217, grouped by lesson.
+                Everything is rendered in the browser — nothing is uploaded anywhere.
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="viewer-back-to-notes">
+              <svg class="icon" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+              Back to notes
+            </button>
+          </div>
+
+          <!-- Deck picker -->
+          <div class="deck-picker" id="deck-picker" role="tablist" aria-label="Slide decks">
+            <!-- deck buttons are injected by scripts.js from slides/manifest.js -->
+          </div>
+
+          <!-- Toolbar -->
+          <div class="viewer-toolbar" id="viewer-toolbar" hidden>
+            <div class="toolbar-group">
+              <button type="button" class="vt-btn" id="vt-prev" title="Previous slide (←)" aria-label="Previous slide">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="slide-counter">
+                <span id="vt-current">1</span> / <span id="vt-total">1</span>
+              </span>
+              <button type="button" class="vt-btn" id="vt-next" title="Next slide (→)" aria-label="Next slide">
+                <svg class="icon" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+
+            <div class="toolbar-group">
+              <button type="button" class="vt-btn" id="vt-zoom-out" title="Zoom out (−)" aria-label="Zoom out">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+              </button>
+              <span class="zoom-readout" id="vt-zoom-label">100%</span>
+              <button type="button" class="vt-btn" id="vt-zoom-in" title="Zoom in (+)" aria-label="Zoom in">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line><line x1="11" y1="8" x2="11" y2="14"></line></svg>
+              </button>
+              <button type="button" class="vt-btn vt-btn-text" id="vt-zoom-reset" title="Reset zoom (0)">Reset</button>
+            </div>
+
+            <div class="toolbar-group">
+              <button type="button" class="vt-btn" id="vt-thumbs-toggle" title="Toggle slide thumbnails (T)" aria-label="Toggle thumbnails">
+                <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              </button>
+              <button type="button" class="vt-btn vt-btn-text" id="vt-present" title="Presentation mode (F)">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M21 8V5a2 2 0 0 0-2-2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path><path d="M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+                Present
+              </button>
+            </div>
+          </div>
+
+          <!-- Stage -->
+          <div class="viewer-stage" id="viewer-stage">
+            <div class="viewer-thumbnails" id="viewer-thumbnails" hidden>
+              <div class="thumbs-header">Slides</div>
+              <div class="thumbs-list" id="thumbs-list"></div>
+            </div>
+
+            <div class="viewer-canvas-wrap" id="viewer-canvas-wrap">
+              <div class="viewer-loading" id="viewer-loading" hidden>
+                <div class="spinner"></div>
+                <span id="viewer-loading-text">Loading…</span>
+              </div>
+              <div class="viewer-error" id="viewer-error" hidden>
+                <svg class="icon" viewBox="0 0 24 24" style="width:32px;height:32px"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <h3 id="viewer-error-title">Could not open this file</h3>
+                <p id="viewer-error-text"></p>
+              </div>
+              <div class="viewer-empty" id="viewer-empty">
+                <svg class="icon" viewBox="0 0 24 24" style="width:36px;height:36px"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                <h3>No decks yet</h3>
+                <p>
+                  Drop your <code>.pptx</code> or <code>.pdf</code> files into
+                  <code>courses/cse-2217-dsa-ii/slides/</code> and run
+                  <code>./courses/refresh-slides.sh</code>. Every deck in that folder is then
+                  listed here automatically.
+                </p>
+              </div>
+              <!-- PPTX slides are rendered here by pptx-preview -->
+              <div class="viewer-pptx" id="viewer-pptx"></div>
+              <!-- PDF pages are rendered as canvases here by pdf.js -->
+              <div class="viewer-pdf" id="viewer-pdf"></div>
+            </div>
+          </div>
+
+          <p class="viewer-hint">
+            <strong>Shortcuts:</strong>
+            <kbd>←</kbd>/<kbd>→</kbd> navigate ·
+            <kbd>+</kbd>/<kbd>−</kbd> zoom ·
+            <kbd>0</kbd> reset zoom ·
+            <kbd>F</kbd> presentation mode ·
+            <kbd>T</kbd> thumbnails ·
+            <kbd>Esc</kbd> exit presentation
+          </p>
+        </section>
+
+        <!-- ============ LESSON 1 ============ -->
+        <section class="lesson-section" id="lesson-1">
+          <h2>Course Overview</h2>
+          <p>
+            <strong>CSE 2217 – Data Structure and Algorithms II</strong> (3 credit
+            hours) is the second course in the introductory algorithms sequence. It picks up where
+            CSE 2215 (Data Structure and Algorithms-I) left off and moves from the design of
+            individual data structures to the analysis and design of <em>algorithms</em> for
+            problems that brute force cannot touch.
+          </p>
+
+          <h3>At a glance</h3>
+          <table>
+            <thead>
+              <tr><th>Course code</th><th>Trimester</th><th>Credit hours</th><th>Pre-requisite</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CSE 2217</td>
+                <!-- <td>Summer 2026</td> -->
+                <td>3.00</td>
+                <td>CSE 2215 — Data Structure and Algorithms-I</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Course contents</h3>
+          <p>
+            Techniques for analysis of algorithms; methods for the design of efficient algorithms —
+            divide and conquer, greedy method, dynamic programming, backtracking, branch and bound;
+            basic search and traversal techniques; graph algorithms; algebraic simplification and
+            transformations; lower bound theory; NP-hard and NP-complete problems.
+          </p>
+
+          <h3>Course outcomes</h3>
+          <table>
+            <thead>
+              <tr><th>CO</th><th>On successful completion of the course, a student should be able to</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>CO1</strong></td>
+                <td>Analyse the worst-case, best-case and average-case running times of algorithms using asymptotic analysis; describe complexity classes and the conversion, relation and reduction between them.</td>
+              </tr>
+              <tr>
+                <td><strong>CO2</strong></td>
+                <td>Describe the algorithm paradigms and when each applies; recite, synthesise, derive and solve performance problems.</td>
+              </tr>
+              <tr>
+                <td><strong>CO3</strong></td>
+                <td>Compare data structures and pick an appropriate one for a given design situation.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3>Text book and references</h3>
+          <ul>
+            <li><strong>Text book:</strong> <em>Introduction to Algorithms</em>, 3rd edition — Cormen, Leiserson, Rivest and Stein (CLRS).</li>
+            <li><strong>References:</strong> geeksforgeeks.org and shafaetsplanet.com.</li>
+          </ul>
+
+          <h3>Teaching methods and assessment</h3>
+          <ul>
+            <li><strong>Teaching methods:</strong> lecture and case studies.</li>
+            <li><strong>Assessment:</strong> attendance 5%, assignments 5%, class tests 20% (best 3 of 4, 10–15 minutes each), midterm 30%, final 40%.</li>
+          </ul>
+
+          <h3>Pre-requisite</h3>
+          <p>
+            <strong>CSE 2215: Data Structure and Algorithms-I</strong>.
+          </p>
+
+          <h3>Lecture plan at a glance</h3>
+          <p>
+            The course runs over <strong>24 classes</strong>, with class tests at classes 4, 8, 12
+            and 19, the midterm after class 12, and the final after class 24. The module list on the
+            left follows that plan.
+          </p>
+
+          <blockquote>
+            <p>
+              Slide decks for every session are available under <strong>Slide Decks</strong> in the
+              sidebar. They open in the same tab with full navigation, zoom and presentation mode.
+            </p>
+          </blockquote>
+        </section>
+
+        <!-- ============ LESSON 2 ============ -->
+        <section class="lesson-section" id="lesson-2">
+          <h2>Algorithm Analysis</h2>
+          <p>
+            <em>Classes 1–2 · Analyzing Algorithms: Worst-Case and Best-Case Analysis; Asymptotic
+            Notation; Growth of Function · CLRS 1.1–1.2 · CO1, CO2</em>
+          </p>
+
+          <p>
+            Before an algorithm can be compared with another, its running time has to be measured in
+            a way that does not depend on the machine, the compiler, or the particular input. The
+            standard approach is to express the cost as a function of the input size and then
+            discard everything but the dominant term.
+          </p>
+
+          <h3>Best, worst and average case</h3>
+          <ul>
+            <li><strong>Best case</strong> — the smallest running time over all inputs. Often not
+              representative, but useful as a lower bound.</li>
+            <li><strong>Worst case</strong> — the largest running time over all inputs. This is the
+              guarantee an algorithm gives.</li>
+            <li><strong>Average case</strong> — the expected running time over a stated probability
+              distribution of inputs. Requires the distribution to be specified.</li>
+          </ul>
+          <p>
+            The worst case is the default analysis because it is the only one that holds for every
+            input. For insertion sort the best case is <strong>Θ(n)</strong>, the average and worst
+            cases are <strong>Θ(n²)</strong>.
+          </p>
+
+          <h3>Asymptotic notation</h3>
+          <table>
+            <thead>
+              <tr><th>Notation</th><th>Meaning</th><th>Also written</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>O(f(n))</strong></td><td>tight upper bound</td><td>0 ≤ c·g(n) ≤ f(n) for all n ≥ n₀</td></tr>
+              <tr><td><strong>Ω(f(n))</strong></td><td>tight lower bound</td><td>0 ≤ f(n) ≤ c·g(n) for all n ≥ n₀</td></tr>
+              <tr><td><strong>Θ(f(n))</strong></td><td>tight bound — both</td><td>O(f(n)) ∩ Ω(f(n))</td></tr>
+              <tr><td><strong>o(f(n))</strong></td><td>strictly smaller</td><td>0 ≤ c·g(n) &lt; f(n) for all n ≥ n₀</td></tr>
+              <tr><td><strong>ω(f(n))</strong></td><td>strictly larger</td><td>0 ≤ f(n) &lt; c·g(n) for all n ≥ n₀</td></tr>
+            </tbody>
+          </table>
+          <p>
+            The notation describes a <em>growth rate</em>, not a running time. Two functions with the
+            same Θ bound are asymptotically equivalent even if one takes a thousand times longer on
+            a small input.
+          </p>
+
+          <h3>Growth of a function</h3>
+          <p>
+            Common growth rates in increasing order:
+          </p>
+          <p>
+            <code>1 → log n → n → n log n → n² → n³ → 2ⁿ → n! → cⁿ, c &gt; 2</code>
+          </p>
+          <p>
+            The practical consequence: a constant-factor improvement to an <em>O(n²)</em> algorithm is
+            usually worth far less than changing the algorithm to <em>O(n log n)</em>. Exponential
+            algorithms cannot be rescued by constant factors — for n = 50 they are already hopeless.
+          </p>
+
+          <h3>Substitution, iteration and the master method</h3>
+          <ul>
+            <li><strong>Substitution method</strong> — guess a bound, then prove it by induction.</li>
+            <li><strong>Recursion tree method</strong> — expand the recurrence into a tree, sum the
+              per-level costs, and check the result against the guess.</li>
+            <li><strong>Master method</strong> — a closed form for recurrences of the form
+              T(n) = aT(n/b) + f(n).</li>
+          </ul>
+          <pre><code>T(n) = aT(n/b) + f(n)
+n^(log_b a)  compares with  f(n)
+
+Case 1:  f(n) = O(n^(log_b a - ε))   →  T(n) = Θ(n^(log_b a))     [regularity]
+Case 2:  f(n) = Θ(n^(log_b a))       →  T(n) = Θ(n^(log_b a) log n)
+Case 3:  f(n) = Ω(n^(log_b a + ε))   →  T(n) = Θ(f(n))             [regularity]</code></pre>
+
+          <h3>Common running times</h3>
+          <table>
+            <thead>
+              <tr><th>Complexity</th><th>Typical algorithm</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Θ(1)</td><td>Array index, hash table lookup (average)</td></tr>
+              <tr><td>Θ(log n)</td><td>Binary search, balanced-tree lookup</td></tr>
+              <tr><td>Θ(n)</td><td>Array traversal, linear search, insertion sort (best case)</td></tr>
+              <tr><td>Θ(n log n)</td><td>Merge sort, heapsort, quicksort (average)</td></tr>
+              <tr><td>Θ(n²)</td><td>Insertion sort, selection sort, bubble sort, matrix multiply</td></tr>
+              <tr><td>Θ(2ⁿ)</td><td>Naive subset enumeration</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ LESSON 3 ============ -->
+        <section class="lesson-section" id="lesson-3">
+          <h2>Divide &amp; Conquer</h2>
+          <p>
+            <em>Classes 3–6 · The Divide-and-Conquer Approach; Analyzing Divide-and-Conquer
+            Algorithms; Max-Min Problem; Class Test; Merge Sort; Quick Sort; The Maximum Sum
+            Subarray Problem; The Recursion-Tree Method for Solving Recurrences; Master Theorem ·
+            CLRS 2.3.1, 2.3.2, 4.1, 4.4 · CO1, CO2, CO3</em>
+          </p>
+
+          <p>
+            A divide-and-conquer algorithm splits the problem into <em>k</em> subproblems of
+            smaller size, solves them recursively, and combines the results.
+          </p>
+          <pre><code>Divide-and-Conquer(problem):
+    split problem into k smaller subproblems
+    solve each subproblem recursively
+    combine the k results into one answer</code></pre>
+          <p>
+            The recurrence for the running time is
+            <strong>T(n) = kT(n/k) + f(n)</strong>, where f(n) is the cost of splitting and
+            combining. Merge sort and quicksort are the two canonical examples.
+          </p>
+
+          <h3>Merge sort</h3>
+          <p>
+            Divide the array into two halves, sort each recursively, then merge the two sorted
+            halves in linear time. The recurrence is <strong>T(n) = 2T(n/2) + Θ(n)</strong>, which
+            by the master method gives <strong>Θ(n log n)</strong>. The auxiliary space is Θ(n) for
+            the standard top-down implementation.
+          </p>
+          <pre><code>MERGE-SORT(A, p, r):
+    if p &lt; r:
+        q = floor((p + r) / 2)
+        MERGE-SORT(A, p, q)
+        MERGE-SORT(A, q + 1, r)
+        MERGE(A, p, q, r)</code></pre>
+
+          <div class="dc-sim" data-sim="merge-sort"></div>
+
+          <h3>Quicksort</h3>
+          <p>
+            Partition the array around a pivot, then sort the two partitions. The recurrence is
+            <strong>T(n) = T(k) + T(n − k − 1) + Θ(n)</strong>. The partition step is in place, so
+            quicksort sorts in <strong>Θ(log n)</strong> auxiliary space.
+          </p>
+          <table>
+            <thead>
+              <tr><th>Pivot choice</th><th>Worst case</th><th>Best / average case</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>First or last element</td><td>Θ(n²)</td><td>Θ(n log n) expected</td></tr>
+              <tr><td>Median-of-three</td><td>Θ(n²)</td><td>Θ(n log n) expected</td></tr>
+              <tr><td>Random pivot</td><td>Θ(n²) probability 2/n!</td><td>Θ(n log n) expected</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Randomised quicksort gives the <strong>Θ(n log n)</strong> expected bound with the
+            probability of the quadratic case reduced to 2/n!. Median-of-three and introsort
+            (quicksort with a heapsort fallback) are the usual practical safeguards.
+          </p>
+
+          <div class="dc-sim" data-sim="quick-sort"></div>
+
+          <h3>Max-min problem and the maximum sum subarray</h3>
+          <ul>
+            <li><strong>Max-min</strong> — finding the largest and smallest of n numbers in
+              <strong>Θ(n)</strong> comparisons by pairing the elements and comparing each pair,
+              then recursing on the winners and losers. The recurrence is
+              <strong>T(n) = 2T(n/2) + Θ(1) = Θ(n)</strong>.</li>
+            <li><strong>Maximum sum subarray</strong> — CLRS 4.1. Recursive solution:
+              <strong>T(n) = 2T(n/2) + Θ(n) = Θ(n log n)</strong>, where the combine step scans the
+              subarrays crossing the midpoint. Kadane's algorithm solves it in Θ(n) but is not
+              divide and conquer.</li>
+          </ul>
+
+          <div class="dc-sim" data-sim="max-min"></div>
+
+          <div class="dc-sim" data-sim="max-subarray"></div>
+
+          <h3>Recursion tree and master theorem</h3>
+          <p>
+            The recursion tree draws the call structure: at level <em>i</em> there are
+            <em>kⁱ</em> nodes each doing <em>f(n/kⁱ)</em> work, so level <em>i</em> costs
+            <em>kⁱ · f(n/kⁱ)</em>. Summing the levels until the subproblem size reaches 1 and
+            comparing the result against a guessed bound is the recursion-tree method.
+          </p>
+          <p>
+            The master theorem (see <strong>Algorithm Analysis</strong>) gives the answer directly
+            for <strong>T(n) = aT(n/b) + f(n)</strong> by comparing f(n) with
+            <em>n<sup>log_b a</sup></em>. It applies directly to merge sort
+            (<em>a = 2, b = 2, f(n) = Θ(n)</em> → Θ(n log n)) and to binary search
+            (<em>a = 1, b = 2, f(n) = Θ(1)</em> → Θ(log n)).
+          </p>
+
+          <div class="dc-sim" data-sim="master-theorem"></div>
+        </section>
+
+        <!-- ============ LESSON 4 ============ -->
+        <section class="lesson-section" id="lesson-4">
+          <h2>Greedy Strategy</h2>
+          <p>
+            <em>Classes 7–8 · An Activity-Selection Problem; Elements of the Greedy Strategy;
+            Class Test; Some Legacy Greedy Problems: Huffman Coding · CLRS 16.1, 16.2 · CO1, CO2,
+            CO3</em>
+          </p>
+
+          <p>
+            A greedy algorithm makes the locally best choice at every step and never revises it.
+            It produces an <strong>optimal solution</strong> only when the problem has the
+            <strong>greedy-choice property</strong> (a locally optimal choice is part of some
+            global optimum) and the <strong>optimal substructure</strong>.
+          </p>
+
+          <h3>Elements of the greedy strategy</h3>
+          <ol>
+            <li>Establish that the problem has the greedy-choice property.</li>
+            <li>Establish that the problem has optimal substructure.</li>
+            <li>Design the greedy algorithm from the greedy choice.</li>
+            <li>Analyse the time complexity of the greedy algorithm.</li>
+          </ol>
+
+          <h3>Activity selection</h3>
+          <p>
+            Choose the largest set of mutually compatible activities. Sorting the activities by
+            their finish time and always taking the compatible activity that finishes earliest
+            gives an optimal solution in <strong>Θ(n log n)</strong> (after the Θ(n log n) sort) —
+            or <strong>Θ(n)</strong> if the activities are already sorted by finish time.
+          </p>
+          <pre><code>ACTIVITY-SELECTOR(s, f):
+    for each activity i:
+        add i to A
+    return A</code></pre>
+          <p>
+            The exchange argument proves optimality: replacing the first activity in an optimal
+            schedule with the earliest-finishing one never makes the rest of the schedule
+            infeasible.
+          </p>
+          <div class="dc-sim" data-sim="activity-selection"></div>
+
+
+          <h3>Huffman coding</h3>
+          <p>
+            Huffman coding is the greedy algorithm behind data compression. It builds an optimal
+            prefix code by repeatedly merging the two least-frequent symbols.
+          </p>
+          <ol>
+            <li>Take the two least-frequent characters x and y and merge them into a new symbol
+              with combined frequency.</li>
+            <li>Repeat until a single symbol remains.</li>
+            <li>Assign codes by walking the tree, 0 for a left edge and 1 for a right edge.</li>
+          </ol>
+          <p>
+            The running time is <strong>Θ(n log n)</strong> with a min-heap, or Θ(n²) with an
+            unsorted array. Huffman codes are <strong>prefix-free</strong> — no code is a prefix of
+            another — so the encoded text can be decoded unambiguously.
+          </p>
+          <div class="dc-sim" data-sim="huffman"></div>
+
+        </section>
+
+        <!-- ============ LESSON 5 ============ -->
+        <section class="lesson-section" id="lesson-5">
+          <h2>Knapsack &amp; Coin Change</h2>
+          <p>
+            <em>Class 9 · Fractional Knapsack Problem, Coin Change Problem · CO2, CO3</em>
+          </p>
+
+          <p>
+            The knapsack family and the coin-change problem are the classic contrast between the
+            greedy and dynamic-programming approaches.
+          </p>
+
+          <h3>Fractional knapsack</h3>
+          <p>
+            With n items of weight <em>w<sub>i</sub></em> and value <em>v<sub>i</sub></em>, and a
+            knapsack of capacity <em>W</em>, the <strong>fractional</strong> version allows items to
+            be broken. Because the value density <em>v<sub>i</sub>/w<sub>i</sub></em> can be sorted,
+            this problem <strong>is</strong> solvable greedily.
+          </p>
+          <ol>
+            <li>Sort the items by decreasing value density <em>v<sub>i</sub>/w<sub>i</sub></em>.</li>
+            <li>Take each item in turn while it fits entirely.</li>
+            <li>Take a fraction of the first item that does not fit, then stop.</li>
+          </ol>
+          <p>
+            Running time is <strong>Θ(n log n)</strong> after the sort. The greedy choice is safe
+            here because the fractional relaxation turns the problem into a linear program, and
+            filling by decreasing density is optimal for it.
+          </p>
+          <div class="dc-sim" data-sim="fractional-knapsack"></div>
+
+
+          <h3>0/1 knapsack — why greedy fails</h3>
+          <p>
+            The <strong>0/1</strong> version forbids breaking items, and greedy by value density is
+            no longer optimal. With a capacity of 50 and items (weight, value) = (10, 60),
+            (20, 100), (30, 120), the greedy choice takes the first two for value 160, while the
+            optimal solution takes items 2 and 3 for value 220.
+          </p>
+          <p>
+            The integer constraint destroys the linear-programming structure, so the 0/1 problem is
+            solved by dynamic programming — see the next module.
+          </p>
+          <div class="dc-sim" data-sim="zero-one-knapsack"></div>
+
+
+          <h3>Coin change</h3>
+          <p>
+            Given an amount <em>n</em> and coin denominations, find the minimum number of coins
+            that sum to <em>n</em>. This is a <strong>dynamic programming</strong> problem:
+          </p>
+          <pre><code>MIN-COIN(n):
+    dp[0] = 0
+    for i = 1 to n:
+        dp[i] = INFINITY
+        for each coin c with c &lt;= i:
+            dp[i] = min(dp[i], dp[i - c] + 1)
+    return dp[n]</code></pre>
+          <p>
+            Time complexity is <strong>Θ(n · |C|)</strong> where C is the set of denominations, with
+            Θ(n) space. Greedy (always take the largest usable coin) works for the canonical
+            denomination systems such as {1, 5, 10, 25} but fails in general — with {1, 3, 4} and
+            n = 6, greedy takes 4 + 1 + 1 (three coins) while the optimum is 3 + 3 (two coins).
+          </p>
+          <div class="dc-sim" data-sim="coin-change"></div>
+
+        </section>
+
+        <!-- ============ LESSON 6 ============ -->
+        <section class="lesson-section" id="lesson-6">
+          <h2>Dynamic Programming</h2>
+          <p>
+            <em>Classes 10–12 · Dynamic Programming Basics, Fibonacci; Coin Change Problem,
+            Elements of Dynamic Programming; 0/1 Knapsack Problem, Review · CLRS 15.1, 15.3 ·
+            CO1, CO2, CO3</em>
+          </p>
+
+          <p>
+            Dynamic programming applies to problems with <strong>overlapping subproblems</strong> and
+            <strong>optimal substructure</strong>. It is more expensive than greedy, so it should be
+            reached for after the cheaper paradigms have been ruled out.
+          </p>
+
+          <h3>Elements of dynamic programming</h3>
+          <ol>
+            <li><strong>Characterise</strong> the structure of an optimal solution.</li>
+            <li><strong>Recursively define</strong> the value of the optimal solution as a
+              combination of optimal solutions to smaller subproblems.</li>
+            <li><strong>Compute</strong> the value of the optimal solution by solving the recurrence
+              bottom-up (tabulation) or top-down with memoisation.</li>
+            <li><strong>Construct</strong> an optimal solution from the computed information.</li>
+          </ol>
+
+          <h3>Fibonacci, memoised</h3>
+          <pre><code>FIB(n):
+    if n == 0: return 0
+    if n == 1: return 1
+    if n in memo: return memo[n]
+    memo[n] = FIB(n - 1) + FIB(n - 2)
+    return memo[n]</code></pre>
+          <p>
+            The naive recursion makes <strong>Θ(φⁿ)</strong> calls, where φ ≈ 1.618. Memoisation
+            reduces that to <strong>Θ(n)</strong>, because each of the n distinct subproblems is
+            computed once. The bottom-up tabulation does the same in Θ(n) with O(1) extra space by
+            keeping only the two previous values.
+          </p>
+          <div class="dc-sim" data-sim="fibonacci-memo"></div>
+
+
+          <h3>0/1 knapsack</h3>
+          <p>
+            Let <em>c<sub>i</sub></em> be the value and <em>w<sub>i</sub></em> the weight of item
+            <em>i</em>, and <em>W</em> the capacity.
+          </p>
+          <pre><code>for w = 0 to W:
+    for i = 1 to n:
+        if w_i &lt;= w:
+            dp[w][i] = max(dp[w - w_i][i - 1] + c_i, dp[w][i - 1])
+        else:
+            dp[w][i] = dp[w][i - 1]</code></pre>
+          <p>
+            Time complexity is <strong>Θ(W · n)</strong> and space is Θ(W · n), reducible to
+            <strong>Θ(W)</strong> by keeping only the previous row. Note that the loop order matters
+            here: because each item may be used at most once, the item loop must be the outer loop
+            (or the capacity loop must run downwards).
+          </p>
+          <div class="dc-sim" data-sim="zero-one-knapsack"></div>
+
+
+          <h3>Recognising the pattern</h3>
+          <ul>
+            <li>Are there <strong>overlapping subproblems</strong>? Would a naive recursion repeat
+              work?</li>
+            <li>Is there <strong>optimal substructure</strong>? Is the optimum built from optima of
+              smaller instances?</li>
+            <li>Is there a <strong>smaller but equivalent</strong> formulation of the problem that
+              makes the state space tractable?</li>
+          </ul>
+          <p>
+            Other families in the same mould: longest common subsequence, edit distance, matrix
+            chain multiplication, optimal binary search tree, and the assembly-line scheduling
+            problem.
+          </p>
+          <blockquote>
+            <p>
+              <strong>Note:</strong> the midterm exam is held after class 12, covering the material
+              through dynamic programming.
+            </p>
+          </blockquote>
+        </section>
+
+        <!-- ============ LESSON 7 ============ -->
+        <section class="lesson-section" id="lesson-7">
+          <h2>Disjoint Sets</h2>
+          <p>
+            <em>Class 13 · Disjoint-Set Operations; Disjoint-Set Forests · CLRS 21.1, 21.3 · CO1,
+            CO2</em>
+          </p>
+
+          <p>
+            A <strong>disjoint-set data structure</strong> maintains a collection of disjoint sets
+            that supports two operations:
+          </p>
+          <ul>
+            <li><strong>MAKE-SET(x)</strong> — create a singleton set containing x.</li>
+            <li><strong>UNION(x, y)</strong> — merge the sets containing x and y.</li>
+            <li><strong>FIND-SET(x)</strong> — return a representative of the set containing x.</li>
+          </ul>
+          <p>
+            The elements are typically the 1..n elements of a universe, and each element is in
+            exactly one set at any time.
+          </p>
+
+          <h3>Linked-list representation</h3>
+          <p>
+            The simplest implementation keeps each set as a singly linked list with a pointer to
+            its representative. MAKE-SET and FIND-SET take O(1); UNION takes O(n) because the whole
+            list must be relabelled. Total time for n MAKE-SET and m UNION operations is
+            <strong>Θ(n + m log* n)</strong> with union by rank, or Θ(mn) with plain concatenation.
+          </p>
+
+          <h3>Disjoint-set forests</h3>
+          <p>
+            The forest representation stores each set as a tree whose root is the representative.
+            UNION links one root to another and FIND-SET walks up the tree.
+          </p>
+          <pre><code>MAKE-SET(x):
+    x.parent = NIL
+    x.rank = 0
+
+UNION(x, y):
+    xRoot = FIND-SET(x)
+    yRoot = FIND-SET(y)
+    if xRoot != yRoot:
+        if xRoot.rank &gt; yRoot.rank:
+            yRoot.parent = xRoot
+        elif xRoot.rank &lt; yRoot.rank:
+            xRoot.parent = yRoot
+        else:
+            yRoot.parent = xRoot
+            xRoot.rank = xRoot.rank + 1</code></pre>
+
+          <h3>Union by rank and path compression</h3>
+          <ul>
+            <li><strong>Union by rank</strong> — always attach the lower-rank tree under the
+              higher-rank one. This keeps the trees shallow: the rank of a node is an upper bound
+              on the height of the subtree below it.</li>
+            <li><strong>Path compression</strong> — during FIND-SET, make every node on the path
+              point directly at the root.</li>
+          </ul>
+          <p>
+            Together these give <strong>Θ(m α(n))</strong> total time for m operations on n
+            elements, where α is the inverse Ackermann function. α(n) grows so slowly that for any
+            realistic n it is at most 4 — the structure is effectively constant time. A sequence of
+            m MAKE-SET, UNION and FIND-SET operations takes <strong>Θ(m α(n))</strong> in the
+            amortised case.
+          </p>
+          <div class="dc-sim" data-sim="disjoint-set"></div>
+
+
+          <h3>Applications</h3>
+          <ul>
+            <li>Maintaining connectivity under a sequence of edge insertions.</li>
+            <li>Kruskal's minimum spanning tree algorithm (class 14).</li>
+            <li>Finding the connected components of a graph.</li>
+            <li>Nearest-common-ancestor computations.</li>
+          </ul>
+        </section>
+
+        <!-- ============ LESSON 8 ============ -->
+        <section class="lesson-section" id="lesson-8">
+          <h2>Minimum Spanning Trees</h2>
+          <p>
+            <em>Classes 14–15 · Growing a Minimum Spanning Tree; Kruskal's Algorithm; Prim's
+            Algorithm · CLRS 23.1, 23.2 · CO2, CO3</em>
+          </p>
+
+          <p>
+            A <strong>spanning tree</strong> of a connected graph is a subgraph containing every
+            vertex, that is acyclic and connected. A <strong>minimum spanning tree (MST)</strong> is
+            a spanning tree whose total edge weight is minimum.
+          </p>
+
+          <h3>The cut property</h3>
+          <p>
+            For any cut that partitions the vertex set into two parts, the minimum-weight edge
+            crossing that cut belongs to <em>some</em> MST. If an edge is the unique lightest
+            crossing edge of a cut, it belongs to <em>every</em> MST. Both Kruskal's and Prim's
+            algorithms are repeated applications of this property.
+          </p>
+
+          <h3>Growing a minimum spanning tree</h3>
+          <p>
+            The generic algorithm starts from a single vertex and repeatedly adds the lightest edge
+            that connects a vertex in the tree to a vertex outside it. The two efficient
+            implementations differ only in how they find that edge.
+          </p>
+
+          <h3>Kruskal's algorithm</h3>
+          <p>
+            Sort the edges by weight and add each edge that does not form a cycle. Cycle detection
+            uses a disjoint-set forest.
+          </p>
+          <pre><code>MST-KRUSKAL(G):
+    T = empty set
+    for each vertex v in G:
+        MAKE-SET(v)
+    sort the edges of G by nondecreasing weight
+    for each edge (u, v) in the sorted order:
+        if FIND-SET(u) != FIND-SET(v):
+            T = T ∪ {(u, v)}
+            UNION(u, v)
+    return T</code></pre>
+          <p>
+            Time complexity is <strong>Θ(E log E)</strong>, dominated by the sort; the disjoint-set
+            operations contribute only O(E α(E)).
+          </p>
+          <div class="dc-sim" data-sim="kruskal"></div>
+
+
+          <h3>Prim's algorithm</h3>
+          <p>
+            Grow one single tree, always adding the cheapest edge that leaves the current tree.
+          </p>
+          <pre><code>MST-PRIM(G):
+    for each vertex v in G:
+        key[v] = INFINITY
+        key[r] = 0
+    Q = the set of all vertices
+    while Q is not empty:
+        u = EXTRACT-MIN(Q)
+        for each neighbour v of u still in Q:
+            if weight(u, v) &lt; key[v]:
+                parent[v] = u
+                key[v] = weight(u, v)</code></pre>
+          <p>
+            With an adjacency list and a binary heap the running time is <strong>Θ(E log V)</strong>;
+            with a Fibonacci heap it improves to <strong>Θ(E + V log V)</strong>; with an adjacency
+            matrix it is <strong>Θ(V²)</strong>.
+          </p>
+          <div class="dc-sim" data-sim="prim"></div>
+
+
+          <table>
+            <thead>
+              <tr><th></th><th>Kruskal</th><th>Prim</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Approach</td><td>Edge-ordered, one forest grows</td><td>Vertex-ordered, one tree grows</td></tr>
+              <tr><td>Time</td><td>Θ(E log E)</td><td>Θ(E log V) / Θ(V²) / Θ(E + V log V)</td></tr>
+              <tr><td>Best for</td><td>Sparse graphs, streamed edges</td><td>Dense graphs, adjacency matrix</td></tr>
+              <tr><td>Needs</td><td>Disjoint-set forest</td><td>Priority queue</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ LESSON 9 ============ -->
+        <section class="lesson-section" id="lesson-9">
+          <h2>Single-Source Shortest Paths</h2>
+          <p>
+            <em>Classes 16–18 · Single-Source Shortest Path Variants, Optimal Substructure,
+            Negative-weight Edges, Cycles, Relaxation; The Bellman-Ford Algorithm; Dijkstra's
+            Algorithm · CLRS 24, 24.1, 24.3 · CO2, CO3</em>
+          </p>
+
+          <p>
+            The single-source shortest-path problem asks, for a given source <em>s</em>, the
+            shortest path distance from <em>s</em> to every vertex <em>v</em>. Its solution depends
+            on what the edge weights are allowed to be.
+          </p>
+
+          <h3>Relaxation</h3>
+          <p>
+            Relaxing an edge (u, v) means replacing the current estimate of the distance to v with a
+            better one, if the path through u is shorter.
+          </p>
+          <pre><code>RELAX(u, v, w):
+    if d[v] &gt; d[u] + w:
+        d[v] = d[u] + w
+        pi[v] = u</code></pre>
+          <p>
+            Every shortest-path algorithm in this family is built from repeated relaxation. The
+            <strong>predecessor</strong> pointer π records the edge by which the best path was
+            found, and the shortest path itself is recovered by walking the predecessor chain back
+            from the target to the source.
+          </p>
+
+          <h3>Optimal substructure</h3>
+          <p>
+            The shortest-path problem has optimal substructure: if <em>u</em> lies on a shortest
+            path from <em>s</em> to <em>v</em>, then the subpath from <em>u</em> to <em>v</em> is
+            itself a shortest path. Negative-weight edges and cycles break this in two specific
+            ways:
+          </p>
+          <ul>
+            <li><strong>Negative-weight edges</strong> — the distance estimates keep decreasing
+              along the path, so a "shortest path" can be arbitrarily long. The algorithm must not
+              assume the path is simple.</li>
+            <li><strong>Negative-weight cycles</strong> — traversing the cycle repeatedly drives the
+              distance to −∞, so no shortest path exists. The algorithm must be able to detect this.</li>
+          </ul>
+
+          <h3>Bellman-Ford</h3>
+          <pre><code>BELLMAN-FORD(G, w, s):
+    for each vertex v in G:
+        d[v] = INFINITY
+        pi[v] = NIL
+    d[s] = 0
+    for i = 1 to V - 1:
+        for each edge (u, v) in G:
+            RELAX(u, v, w[u][v])
+    for each edge (u, v) in G:
+        if d[v] &gt; d[u] + w[u][v]:
+            return "negative-weight cycle detected"
+    return d</code></pre>
+          <p>
+            Relaxing every edge V − 1 times is enough because any shortest path with no negative
+            cycles has at most V − 1 edges. One further pass detects a negative-weight cycle: if an
+            edge can still be relaxed, the graph contains one. Time complexity is
+            <strong>Θ(V · E)</strong>, space Θ(V).
+          </p>
+          <div class="dc-sim" data-sim="bellman-ford"></div>
+
+
+          <h3>Dijkstra's algorithm</h3>
+          <p>
+            Dijkstra's algorithm is faster, but it requires <strong>non-negative</strong> edge
+            weights. It repeatedly settles the unsettled vertex with the smallest tentative
+            distance and relaxes its outgoing edges.
+          </p>
+          <pre><code>DIJKSTRA(G, w, s):
+    for each vertex v in G:
+        d[v] = INFINITY
+        pi[v] = NIL
+    d[s] = 0
+    Q = all vertices, keyed by d
+    while Q is not empty:
+        u = EXTRACT-MIN(Q)
+        for each edge (u, v) with v still in Q:
+            RELAX(u, v, w[u][v])</code></pre>
+          <p>
+            The non-negativity assumption is what makes the algorithm correct: once a vertex is
+            settled, no later path can be shorter, because every remaining edge only adds a
+            non-negative amount. With an adjacency list and a binary heap the running time is
+            <strong>Θ((V + E) log V)</strong>; with a Fibonacci heap,
+            <strong>Θ(V + E log V)</strong>; with an adjacency matrix, <strong>Θ(V²)</strong>.
+          </p>
+          <div class="dc-sim" data-sim="dijkstra"></div>
+
+
+          <table>
+            <thead>
+              <tr><th></th><th>Bellman-Ford</th><th>Dijkstra</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Edge weights</td><td>May be negative</td><td>Must be non-negative</td></tr>
+              <tr><td>Detects negative cycles</td><td>Yes</td><td>No</td></tr>
+              <tr><td>Time</td><td>Θ(V · E)</td><td>Θ((V + E) log V)</td></tr>
+              <tr><td>Space</td><td>Θ(V)</td><td>Θ(V)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ LESSON 10 ============ -->
+        <section class="lesson-section" id="lesson-10">
+          <h2>Hash Tables</h2>
+          <p>
+            <em>Classes 19–20 · Class Test; Direct-Address Tables, Hash Tables; Hash Functions,
+            Open Addressing · CLRS 11.1, 11.2, 11.3, 11.4 · CO3</em>
+          </p>
+
+          <p>
+            Hashing gives an average-case <strong>Θ(1)</strong> dictionary — the closest a
+            comparison-based structure ever gets to constant time.
+          </p>
+
+          <h3>Direct-address tables</h3>
+          <p>
+            When the key universe <em>U</em> is small enough, use one slot per possible key. The
+            table holds a pointer per key, and insertion and lookup are both <strong>Θ(1)</strong>.
+            The cost is <strong>Θ(|U|)</strong> space — impractical when U is large.
+          </p>
+
+          <h3>Hash tables</h3>
+          <p>
+            A hash table stores the elements of a dictionary D as key-element pairs. The hash
+            function <em>h</em> maps keys to slots in the array:
+          </p>
+          <pre><code>h(k) = k mod m        (m = number of slots)
+
+CHAINED-HASH-INSERT(D, x):
+    append x to D[h(x.key)]
+
+CHAINED-HASH-SEARCH(D, k):
+    search the list D[h(k)] for an element with key k</code></pre>
+          <p>
+            Two elements with the same hash value are <strong>collision</strong>s and are kept in
+            a linked list hanging off the slot.
+          </p>
+          <div class="dc-sim" data-sim="hash-chaining"></div>
+
+
+          <h3>Hash functions</h3>
+          <p>
+            A good hash function spreads the keys uniformly over the m slots, so the expected chain
+            length is <em>n/m</em>. The simplest is the <strong>division method</strong>,
+            <em>h(k) = k mod m</em>. The <strong>multiplication method</strong> computes
+            <em>h(k) = ((ak) mod 2^w) div 2^(w − m)</em> for a suitable odd constant <em>a</em> and
+            word size <em>w</em>, and works well even when the keys have patterns.
+          </p>
+
+          <h3>Open addressing</h3>
+          <p>
+            Open addressing keeps every element inside the array itself — no linked lists. A
+            collision is resolved by probing for another slot. The load factor is
+            <em>α = n/m</em>.
+          </p>
+          <table>
+            <thead>
+              <tr><th>Scheme</th><th>Probe sequence</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Linear probing</strong></td><td>k, k+1, k+2, …</td><td>Primary clustering</td></tr>
+              <tr><td><strong>Quadratic probing</strong></td><td>k, k+1, k+4, k+9, …</td><td>Fewer collisions, needs careful load-factor bound</td></tr>
+              <tr><td><strong>Double hashing</strong></td><td>k, k+1, k+1+2, k+1+2+3, …</td><td>Best spread; uses two hash functions</td></tr>
+            </tbody>
+          </table>
+          <p>
+            With a good hash function and a load factor below 1, the expected time for insertion and
+            lookup is <strong>Θ(1)</strong>, and unsuccessful search is
+            <strong>Θ(1/α)</strong>. Deletion in open addressing needs a tombstone rather than a
+            plain empty slot, otherwise the probe chain breaks.
+          </p>
+          <div class="dc-sim" data-sim="open-addressing"></div>
+
+        </section>
+
+        <!-- ============ LESSON 11 ============ -->
+        <section class="lesson-section" id="lesson-11">
+          <h2>String Matching</h2>
+          <p>
+            <em>Class 21 · The Naive String-Matching Algorithm; The Rabin-Karp Algorithm · CLRS
+            32.1, 32.2 · CO2, CO3</em>
+          </p>
+
+          <p>
+            The string-matching problem asks for all occurrences of a pattern <em>P</em> of length
+            <em>m</em> in a text <em>T</em> of length <em>n</em>.
+          </p>
+
+          <h3>Naive string matching</h3>
+          <pre><code>NAIVE-STRING-MATCH(T, P):
+    n = T.length
+    m = P.length
+    for s = 0 to n - m:
+        if T[s..s + m - 1] == P:
+            report s</code></pre>
+          <p>
+            The best case is Θ(m) and the worst case is <strong>Θ((n − m + 1)m)</strong>, because
+            each of the n − m + 1 alignments can cost m character comparisons. The worst case
+            arises with text "aaaa…" and pattern "aa…ab".
+          </p>
+          <div class="dc-sim" data-sim="naive-match"></div>
+
+
+          <h3>Rabin-Karp</h3>
+          <p>
+            Rabin-Karp compares <em>numeric fingerprints</em> rather than the characters themselves.
+            Rolling a fingerprint along the text costs O(1) per position, so the pattern's
+            fingerprint is computed once and then compared at every position.
+          </p>
+          <pre><code>d = |P| - 1
+ht = 0, hp = 0
+for i = 0 to d:
+    ht = (ht * 256 + T[i]) mod q
+    hp = (hp * 256 + P[i]) mod q
+for s = 0 to n - m:
+    if ht == hp:
+        verify the match character by character
+    ht = ((ht - T[s] * 256^(m-1)) * 256 + T[s + m]) mod q</code></pre>
+          <p>
+            The expected running time is <strong>Θ(n + m)</strong>, assuming the fingerprint
+            collisions are rare. The worst case is still Θ((n − m + 1)m) if many alignments hash to
+            the same value. Rabin-Karp is the practical choice when the pattern is long and the
+            alphabet is small; KMP gives a deterministic linear-time alternative.
+          </p>
+          <div class="dc-sim" data-sim="rabin-karp"></div>
+
+
+          <table>
+            <thead>
+              <tr><th>Algorithm</th><th>Preprocessing</th><th>Best case</th><th>Worst case</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Naive</td><td>Θ(1)</td><td>Θ(m)</td><td>Θ((n − m + 1)m)</td></tr>
+              <tr><td>Rabin-Karp</td><td>Θ(m)</td><td>Θ(m)</td><td>Θ((n − m + 1)m)</td></tr>
+              <tr><td>KMP</td><td>Θ(m)</td><td>Θ(n + m)</td><td>Θ(n + m)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ============ LESSON 12 ============ -->
+        <section class="lesson-section" id="lesson-12">
+          <h2>NP-Completeness</h2>
+          <p>
+            <em>Classes 22–24 · Class Test; Polynomial Time, Polynomial-Time Verification;
+            Reducibility, NP-Hard, NP-Completeness; Review · CLRS 34.1, 34.2, 34.3 · CO1</em>
+          </p>
+
+          <p>
+            This module is about <strong>lower bounds</strong> — proof that a problem cannot be
+            solved efficiently at all, rather than an efficient method for solving it.
+          </p>
+
+          <h3>Polynomial time</h3>
+          <ul>
+            <li><strong>P</strong> — the set of decision problems that can be solved in
+              <strong>O(n<sup>k</sup>)</strong> time for some constant k.</li>
+            <li><strong>NP</strong> — the set of decision problems whose <em>yes</em>-instances have a
+              certificate that can be verified in polynomial time.</li>
+            <li><strong>NP-complete</strong> — a problem in NP that is as hard as every problem in
+              NP.</li>
+            <li><strong>NP-hard</strong> — at least as hard as every problem in NP, but not
+              necessarily in NP itself.</li>
+          </ul>
+          <p>
+            The central question is whether <strong>P = NP</strong>. It is not known. If P = NP then
+            every NP problem has a polynomial-time algorithm; if P ≠ NP then no NP-complete
+            problem does.
+          </p>
+
+          <h3>Polynomial-time verification</h3>
+          <p>
+            A problem is in NP when a certificate can be checked in polynomial time. For example,
+            for <em>VERTEX-COVER</em> the certificate is a set of vertices, and verification —
+            that it is a cover and that it has the stated size — takes polynomial time. This is the
+            easy half of the problem.
+          </p>
+
+          <h3>Reductions</h3>
+          <p>
+            To show a problem <em>L₁</em> is at least as hard as <em>L₂</em>, one constructs a
+            polynomial-time transformation from <em>L₂</em> to <em>L₁</em>: a mapping that turns an
+            instance of <em>L₂</em> into an instance of <em>L₁</em> such that
+            <em>L₂</em> is a yes-instance if and only if <em>L₁</em> is.
+          </p>
+          <ul>
+            <li><strong>NP-complete ⊆ NP-hard</strong> — every NP-complete problem is NP-hard.</li>
+            <li><strong>NP-hard ∩ NP = NP-complete</strong> — a problem that is NP-hard and also in
+              NP is NP-complete.</li>
+            <li>To show a problem is <strong>not</strong> NP-complete, showing it is not in P
+              suffices (if P ≠ NP).</li>
+          </ul>
+
+          <h3>Canonical NP-complete problems</h3>
+          <table>
+            <thead>
+              <tr><th>Problem</th><th>Decision question</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>CLIQUE</strong></td><td>Does a graph contain a clique of size k?</td></tr>
+              <tr><td><strong>VERTEX-COVER</strong></td><td>Is there a vertex cover of size k?</td></tr>
+              <tr><td><strong>Hamiltonian cycle</strong></td><td>Does the graph have a cycle through every vertex?</td></tr>
+              <tr><td><strong>SUBSET-SUM</strong></td><td>Is there a subset of the numbers summing to the target?</td></tr>
+              <tr><td><strong>3-SAT</strong></td><td>Is a Boolean formula in 3-CNF satisfiable?</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Showing a problem is NP-complete takes two steps: prove it is in NP, then prove some
+            known NP-complete problem reduces to it.
+          </p>
+
+          <blockquote>
+            <p>
+              <strong>Practical note:</strong> for large instances of NP-complete problems the
+              practical approach is a good heuristic or an approximation algorithm rather than an
+              exact solver — and that is exactly what the greedy and dynamic-programming methods
+              in this course are.
+            </p>
+          </blockquote>
+        </section>
+
+        <!-- ============ LESSON 13 ============ -->
+        <section class="lesson-section" id="lesson-13">
+          <h2>Graph Searching</h2>
+          <p>
+            <em>Class 25 · Breadth-First Search; Depth-First Search; Topological Sort ·
+            CLRS 22.2, 22.3, 22.4 · CO2, CO3</em>
+          </p>
+
+          <p>
+            The shortest-path algorithms of lesson 9 and the spanning-tree algorithms of lesson 8
+            both needed a way to explore a graph. This module is that exploration, on its own:
+            how to <em>visit every vertex</em> of a graph systematically, and what the two classic
+            orders — breadth first and depth first — give you.
+          </p>
+
+          <h3>Breadth-first search</h3>
+          <p>
+            BFS explores a graph <strong>level by level</strong>. It starts from a source vertex,
+            visits all of its neighbours, then all of the neighbours of those, and so on. The
+            frontier is kept in a queue, so a vertex discovered early is also visited early.
+          </p>
+          <pre><code>BFS(G, s):
+    for each vertex v in G:
+        v.dist = INFINITY
+        v.parent = NIL
+    s.dist = 0
+    Q = empty queue
+    Q.enqueue(s)
+    while Q is not empty:
+        u = Q.dequeue()
+        for each neighbour v of u:
+            if v.dist == INFINITY:
+                v.dist = u.dist + 1
+                v.parent = u
+                Q.enqueue(v)</code></pre>
+          <p>
+            On an unweighted graph the <strong>shortest-path distance</strong> from the source to
+            every other vertex equals its BFS distance, because BFS reaches every vertex at the
+            smallest possible level. The running time is <strong>Θ(V + E)</strong>: every vertex is
+            enqueued once, and every edge is examined once from each of its endpoints.
+          </p>
+
+          <h3>Depth-first search</h3>
+          <p>
+            DFS goes as deep as it can before backtracking. The frontier is a stack rather than a
+            queue — either an explicit one, or the call stack of a recursive formulation.
+          </p>
+          <pre><code>DFS(G, u):
+    u.colour = BLACK
+    time = time + 1
+    u.finish = time
+    for each neighbour v of u:
+        if v.colour == WHITE:
+            v.parent = u
+            DFS(G, v)
+            time = time + 1
+            v.finish = time</code></pre>
+          <p>
+            The running time is again <strong>Θ(V + E)</strong>. Unlike BFS, DFS does not visit
+            vertices in order of distance, but it produces two things BFS cannot: <strong>DFS
+            forest</strong> (the trees formed by the parent pointers) and <strong>finish times</strong>
+            (the parenthesis theorem).
+          </p>
+
+          <table>
+            <thead>
+              <tr><th>Property</th><th>BFS</th><th>DFS</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Data structure</td><td>Queue</td><td>Stack (or recursion)</td></tr>
+              <tr><td>Order</td><td>By distance from the source</td><td>By descending depth</td></tr>
+              <tr><td>Shortest path (unweighted)</td><td>Yes, gives it directly</td><td>No</td></tr>
+              <tr><td>Produces a forest</td><td>No</td><td>Yes</td></tr>
+              <tr><td>Produces finish times</td><td>No</td><td>Yes</td></tr>
+              <tr><td>Running time</td><td>Θ(V + E)</td><td>Θ(V + E)</td></tr>
+            </tbody>
+          </table>
+
+          <h3>Topological sort</h3>
+          <p>
+            A <strong>topological sort</strong> of a directed acyclic graph is an ordering of its
+            vertices such that every edge <em>u → v</em> places <em>u</em> before <em>v</em>. It is
+            used for scheduling: course prerequisites, build targets, task dependencies.
+          </p>
+          <p>
+            It is computed from a DFS forest: take the vertices in order of <strong>decreasing
+            finish time</strong>. The proof is the parenthesis theorem — if there were an edge
+            <em>u → v</em> with <em>u</em> before <em>v</em> in the output, the DFS intervals of
+            <em>u</em> and <em>v</em> would have to be nested in the opposite order, which is
+            impossible.
+          </p>
+          <pre><code>TOPOLOGICAL-SORT(G):
+    run DFS(G)
+    result = empty list
+    for each vertex v in decreasing finish time:
+        insert v at the front of result
+    return result</code></pre>
+          <p>
+            A topological sort exists if and only if the graph is acyclic. If the DFS finds a
+            <strong>back edge</strong> to a vertex still on the recursion stack, the graph contains
+            a cycle and no topological sort exists.
+          </p>
+
+          <h3>Connected components and cycles</h3>
+          <p>
+            Running DFS (or BFS) from every unvisited vertex finds the <strong>connected
+            components</strong> of the graph — the DFS forest has one tree per component. For a
+            directed graph the same procedure finds the <strong>strongly connected
+            components</strong> via two passes: one DFS on the graph to compute finish times, then
+            one DFS on the transpose in decreasing finish-time order.
+          </p>
+          <p>
+            A directed graph is acyclic if and only if it has a topological sort, which is the same
+            as saying the DFS finds no back edge.
+          </p>
+
+          <blockquote>
+            <p>
+              <strong>Where this shows up:</strong> BFS is the engine behind shortest paths in an
+              unweighted graph, behind level-order traversal of trees, and behind
+              <em>find-reachable-nodes</em> problems. DFS is the engine behind cycle detection,
+              topological sort, strongly connected components, and maze and puzzle solving.
+            </p>
+          </blockquote>
+        </section>
+
+        <div class="lesson-placeholder" style="display:none">
+          <svg class="icon placeholder-icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+          <h2>No lessons yet</h2>
+          <p>Add lesson sections to <code>index.html</code> and matching buttons to the sidebar.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="slides/manifest.js"></script>
+  <script src="lib/pptx-preview.umd.js"></script>
+  <script src="lib/pdf.min.js"></script>
+  <script src="scripts.js"></script>
+  <script src="dc-sim.js"></script>
+</body>
+</html>
