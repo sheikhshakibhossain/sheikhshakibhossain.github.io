@@ -258,10 +258,28 @@
   //
   // The canvas lives in a section that is display:none until the slides
   // lesson is opened, and a hidden element reports a clientWidth of 0. The
-  // caller makes the section visible first, so by the time this runs the real
-  // width is available.
+  // stage is therefore measured with the section briefly made visible — see
+  // measureStageWidth() — and the result is remembered here.
+  var measuredStageWidth = 0;
+
   function stageWidth() {
-    let available = 0;
+    if (measuredStageWidth) return measuredStageWidth;
+    return measureStageWidth();
+  }
+
+  // Makes the slides section visible just long enough to measure the stage,
+  // then puts the section back the way it was.
+  //
+  // The section is restored because leaving it visible puts the deck tree
+  // above every other lesson: the slides section comes first in the
+  // document, so it would be shown on top of the lesson the page opened on.
+  function measureStageWidth() {
+    var hidden = slidesSection
+      && !slidesSection.classList.contains('active');
+
+    if (hidden) slidesSection.classList.add('active');
+
+    var available = 0;
     if (canvasWrap && canvasWrap.clientWidth > 0) {
       // 32 covers the wrap's own horizontal padding.
       available = canvasWrap.clientWidth - 32;
@@ -271,16 +289,11 @@
     if (!available) {
       available = window.innerWidth - 320;
     }
-    return Math.max(320, Math.min(960, Math.floor(available)));
-  }
 
-  // The slides section is display:none while another lesson is open, so the
-  // stage cannot be measured until it is on screen. Show it before reading
-  // any widths.
-  function ensureStageVisible() {
-    if (slidesSection && !slidesSection.classList.contains('active')) {
-      slidesSection.classList.add('active');
-    }
+    if (hidden) slidesSection.classList.remove('active');
+
+    measuredStageWidth = Math.max(320, Math.min(960, Math.floor(available)));
+    return measuredStageWidth;
   }
 
   /* ---------------- deck manifest ---------------- */
@@ -604,10 +617,6 @@
     slideTotal = 0;
     clearError();
     markActiveTab();
-
-    // The stage is measured to size the slide, and a hidden element has no
-    // measurable width. Make sure the section is on screen before reading it.
-    ensureStageVisible();
 
     const type = activeType();
 
@@ -1105,6 +1114,9 @@
   // filling the available space instead of being clipped.
   let resizeTimer = null;
   window.addEventListener('resize', function () {
+    // The stage width was measured when the window was this size, so it has
+    // to be measured again before anything is redrawn.
+    measuredStageWidth = 0;
     if (!slideTotal) return;
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(function () {
