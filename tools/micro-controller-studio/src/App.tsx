@@ -7,9 +7,11 @@ import {
   HardDriveUpload,
   Moon,
   Sun,
+  Terminal,
   Upload,
   Zap,
 } from 'lucide-react';
+import { SerialMonitor } from './components/SerialMonitor';
 import { firmwareCatalogue } from './firmware/discovery';
 import { executeFlash, fetchFirmwareParts, validateBinaryData, type FlashPartInput } from './firmware/flasher';
 import type { BoardInfo, DiscoveredFirmware } from './firmware/types';
@@ -22,7 +24,7 @@ interface CustomPartDraft {
 
 export function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
-  const [mode, setMode] = useState<'library' | 'custom'>('library');
+  const [mode, setMode] = useState<'library' | 'custom' | 'serial'>('library');
 
   // Library 4-step state
   const [selectedFamilyId, setSelectedFamilyId] = useState<string>(
@@ -276,6 +278,16 @@ export function App() {
           <HardDriveUpload size={15} />
           Custom Firmware Upload
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'serial'}
+          className={`mode-tab ${mode === 'serial' ? 'active' : ''}`}
+          onClick={() => setMode('serial')}
+        >
+          <Terminal size={15} />
+          Serial Monitor
+        </button>
       </div>
 
       {firmwareCatalogue.warnings.length > 0 && (
@@ -294,7 +306,9 @@ export function App() {
         </div>
       )}
 
-      {mode === 'library' ? (
+      {mode === 'serial' ? (
+        <SerialMonitor />
+      ) : mode === 'library' ? (
         <>
           {/* Step 1: Select Microcontroller Family */}
           <section className="step-section">
