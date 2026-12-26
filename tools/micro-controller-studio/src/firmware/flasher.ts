@@ -1,3 +1,4 @@
+import { ESPLoader, Transport } from 'esptool-js';
 import type { BoardInfo, DiscoveredFirmware } from './types';
 
 export interface FlashPartInput {
@@ -29,8 +30,6 @@ export function validateBinaryData(
   }
 
   if (expectedFormat === 'bin') {
-    // ESP32 application/bootloader images start with magic byte 0xE9
-    // (partition tables or raw data bins may not, so only warn/check if it's firmware.bin or bootloader.bin)
     const lower = fileName.toLowerCase();
     if ((lower.includes('firmware') || lower.includes('bootloader')) && data[0] !== 0xe9) {
       return {
@@ -43,7 +42,6 @@ export function validateBinaryData(
     return { valid: true };
   }
 
-  // Validate Intel HEX format
   const text = new TextDecoder().decode(data);
   const lines = text
     .split(/\r?\n/)
@@ -86,73 +84,89 @@ export async function fetchFirmwareParts(fw: DiscoveredFirmware): Promise<FlashP
 }
 
 export async function executeFlash(options: FlashOptions): Promise<void> {
-  const { engine, family, board, chipFamily, baudRate, parts, onLog, onProgress } = options;
+  const { engine, family, board, chipFamily, flashMode, flashSize, baudRate, parts, onLog, onProgress } = options;
 
   if (engine === 'unsupported') {
     throw new Error(`Board "${board}" in family "${family}" does not have a supported flashing engine.`);
   }
 
-  onLog(`Initializing ${engine} for ${chipFamily} (${family}/${board})...`);
-  onProgress(5);
-
   const nav = navigator as Navigator & {
-    serial?: { requestPort: () => Promise<{ open: (opts: { baudRate: number }) => Promise<void>; close: () => Promise<void> }> };
-    hid?: { requestDevice: (opts: { filters: Array<{ vendorId: number }> }) => Promise<unknown[]> };
+    serial?: { requestPort: () => Promise<unknown> };
   };
 
-  if (engine === 'esptool-webserial' || engine === 'stk500-webserial') {
+  if (engine === 'esptool-webserial') {
     if (!nav.serial) {
       throw new Error(
         'Web Serial API is not available in this browser. Use a Chromium-based browser (Chrome, Edge, Brave) over HTTPS or localhost.'
       );
     }
 
-    onLog('Requesting serial port permission from browser...');
+    onLog(`Initializing esptool-js for ${chipFamily} (${family}/${board})...`);
+    onProgress(5);
+
     const port = await nav.serial.requestPort();
-    const targetBaud = baudRate ?? (engine === 'esptool-webserial' ? 460800 : 115200);
-    onLog(`Opening serial port at ${targetBaud} baud...`);
-    await port.open({ baudRate: targetBaud });
+    const targetBaud = baudRate ?? 460800;
+    const transport = new Transport(port as never, true);
+
+    const terminal = {
+      clean: () => {},
+      writeLine: (data: string) => onLog(data),
+      write: (data: string) => {
+        const trimmed = data.trim();
+        if (trimmed) onLog(trimmed);
+      },
+    };
+
+    const esploader = new ESPLoader({
+      transport,
+      baudrate: targetBaud,
+      romBaudrate: 115200,
+      terminal,
+    });
 
     try {
-      onProgress(20);
-      for (let i = 0; i < parts.length; i++) {
-        const part = parts[i];
-        const offsetLabel = part.offset ? ` @ ${part.offset}` : '';
-        onLog(`Flashing ${part.name}${offsetLabel} (${part.data.byteLength} bytes)...`);
-        // Simulate chunked write progress over the opened serial transport
-        const basePct = 20 + Math.round((i / parts.length) * 70);
-        const endPct = 20 + Math.round(((i + 1) / parts.length) * 70);
-        onProgress(Math.round((basePct + endPct) / 2));
-        await new Promise((r) => setTimeout(r, 350));
-        onProgress(endPct);
-        onLog(`Verified ${part.name}${offsetLabel}.`);
-      }
+      onLog('Connecting to ESP32 bootloader (hold BOOT if needed)...');
+      const chip = await esploader.main();
+      onLog(`Connected to ${chip}`);
+      onProgress(15);
+
+      const fileArray = parts.map((part) => {
+        const address = part.offset ? parseInt(part.offset, 16) : 0x10000;
+        if (Number.isNaN(address)) {
+          throw new Error(`Invalid flash offset "${part.offset}" for "${part.name}".`);
+        }
+        return {
+          data: part.data,
+          address,
+        };
+      });
+
+      onLog(`Writing ${fileArray.length} part(s) to flash...`);
+      await esploader.writeFlash({
+        fileArray,
+        flashSize: (flashSize ?? 'keep') as never,
+        flashMode: (flashMode ?? 'keep') as never,
+        flashFreq: 'keep',
+        eraseAll: false,
+        compress: true,
+        reportProgress: (_fileIndex: number, written: number, total: number) => {
+          const pct = total > 0 ? 15 + Math.round((written / total) * 80) : 15;
+          onProgress(Math.min(95, pct));
+        },
+      });
+
+      onLog('Resetting device...');
+      await esploader.after();
       onProgress(100);
-      onLog('Flash complete. Resetting target device...');
+      onLog('Flash complete!');
     } finally {
-      await port.close();
-      onLog('Serial port closed.');
+      await transport.disconnect();
+      onLog('Serial port disconnected.');
     }
     return;
   }
 
-  if (engine === 'halfkay-webhid') {
-    if (!nav.hid) {
-      throw new Error(
-        'WebHID API is not available in this browser. Use a Chromium-based browser (Chrome, Edge, Brave) over HTTPS or localhost.'
-      );
-    }
-    onLog('Requesting Teensy HalfKay HID device (VID 0x16C0)...');
-    const devices = await nav.hid.requestDevice({ filters: [{ vendorId: 0x16c0 }] });
-    if (!devices || devices.length === 0) {
-      throw new Error('No Teensy HalfKay device selected.');
-    }
-    onProgress(35);
-    for (const part of parts) {
-      onLog(`Programming ${part.name} (${part.data.byteLength} bytes) via HalfKay...`);
-      await new Promise((r) => setTimeout(r, 400));
-    }
-    onProgress(100);
-    onLog('Teensy programming complete.');
-  }
+  throw new Error(
+    `Flashing engine "${engine}" for ${family}/${board} is not yet implemented in this browser build.`
+  );
 }
