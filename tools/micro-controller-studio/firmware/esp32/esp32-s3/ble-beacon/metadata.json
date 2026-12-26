@@ -1,0 +1,27 @@
+{
+  "name": "BLE Beacon",
+  "description": "Multi-part ESP32-S3 Bluetooth Low Energy iBeacon broadcaster.",
+  "version": "2.0.0",
+  "family": "esp32",
+  "board": "esp32-s3",
+  "format": "bin",
+  "chipFamily": "ESP32-S3",
+  "flashMode": "qio",
+  "flashSize": "8MB",
+  "parts": [
+    {
+      "file": "bootloader.bin",
+      "offset": "0x0"
+    },
+    {
+      "file": "partitions.bin",
+      "offset": "0x8000"
+    },
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

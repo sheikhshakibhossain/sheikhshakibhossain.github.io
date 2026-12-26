@@ -1,0 +1,19 @@
+{
+  "name": "LED Controller",
+  "description": "WS2812B addressable LED strip pattern controller for Arduino Uno.",
+  "version": "1.0.0",
+  "family": "arduino",
+  "board": "uno",
+  "format": "hex",
+  "chipFamily": "ATmega328P",
+  "boardModel": "Arduino Uno R3",
+  "bootloader": "optiboot",
+  "baudRate": 115200,
+  "parts": [
+    {
+      "file": "firmware.hex"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

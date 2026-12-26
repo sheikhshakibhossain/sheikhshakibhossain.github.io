@@ -1,0 +1,19 @@
+{
+  "name": "NFC Reader",
+  "description": "PN532 / MFRC522 NFC tag reader and NDEF parser for ESP32 DevKit V1.",
+  "version": "1.2.0",
+  "family": "esp32",
+  "board": "esp32-devkit-v1",
+  "format": "bin",
+  "chipFamily": "ESP32",
+  "flashMode": "dio",
+  "flashSize": "4MB",
+  "parts": [
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

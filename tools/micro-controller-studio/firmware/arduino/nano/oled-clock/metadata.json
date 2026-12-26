@@ -1,0 +1,19 @@
+{
+  "name": "OLED Clock",
+  "description": "SSD1306 I2C OLED real-time clock with DS3231 support.",
+  "version": "1.0.1",
+  "family": "arduino",
+  "board": "nano",
+  "format": "hex",
+  "chipFamily": "ATmega328P",
+  "boardModel": "Arduino Nano",
+  "bootloader": "old-bootloader-57600",
+  "baudRate": 57600,
+  "parts": [
+    {
+      "file": "firmware.hex"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

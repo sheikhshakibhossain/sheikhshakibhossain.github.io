@@ -1,0 +1,19 @@
+{
+  "name": "CNC GRBL Controller",
+  "description": "3-axis stepper motor GRBL motion controller for Arduino Mega 2560.",
+  "version": "1.1.0",
+  "family": "arduino",
+  "board": "mega",
+  "format": "hex",
+  "chipFamily": "ATmega2560",
+  "boardModel": "Arduino Mega 2560",
+  "bootloader": "stk500v2",
+  "baudRate": 115200,
+  "parts": [
+    {
+      "file": "firmware.hex"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Zigbee Node",
+  "description": "ESP32-C3 low-power Zigbee end-device sensor firmware.",
+  "version": "1.1.0",
+  "family": "esp32",
+  "board": "esp32-c3",
+  "format": "bin",
+  "chipFamily": "ESP32-C3",
+  "flashMode": "dio",
+  "flashSize": "4MB",
+  "parts": [
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

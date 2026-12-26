@@ -1,0 +1,19 @@
+{
+  "name": "Motor Controller",
+  "description": "Dual H-bridge DC motor PID speed controller for Arduino Uno.",
+  "version": "1.1.2",
+  "family": "arduino",
+  "board": "uno",
+  "format": "hex",
+  "chipFamily": "ATmega328P",
+  "boardModel": "Arduino Uno R3",
+  "bootloader": "optiboot",
+  "baudRate": 115200,
+  "parts": [
+    {
+      "file": "firmware.hex"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}

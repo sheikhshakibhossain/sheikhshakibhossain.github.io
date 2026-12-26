@@ -1,0 +1,19 @@
+{
+  "name": "Wi-Fi Scanner",
+  "description": "ESP32 Wi-Fi network scanner with RSSI and channel reporting over serial.",
+  "version": "1.0.0",
+  "family": "esp32",
+  "board": "esp32-devkit-v1",
+  "format": "bin",
+  "chipFamily": "ESP32",
+  "flashMode": "dio",
+  "flashSize": "4MB",
+  "parts": [
+    {
+      "file": "firmware.bin",
+      "offset": "0x10000"
+    }
+  ],
+  "author": "Portfolio Projects",
+  "documentation": ""
+}
